@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Studentato 1 Portal</title>
+
+    <meta name="theme-color" content="#4AAEE8">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <style>
+        /* ==========================================================
+           COMPENDIO THEME & STYLES
+        ========================================================== */
+        :root {
+            --background-color: #eaf6ff;
+            --main-blue: #4AAEE8;
+            --accent-blue: #1683c6;
+            --link-blue: #1677b5;
+            --text-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background-color);
+            color: var(--text-color);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 17px;
+            line-height: 1.24;
+            letter-spacing: .01em;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 30px 20px 20px;
+            flex: 1;
+        }
+
+        /* Hero Header */
+        .home-hero {
+            text-align: center;
+            padding: 10px 0 28px;
+        }
+
+        .home-hero h1 {
+            color: var(--accent-blue);
+            font-size: 1.65rem;
+            font-weight: normal;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            color: var(--main-blue);
+            font-size: 1.05rem;
+            font-style: italic;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            margin: 4px 0 0;
+            color: #666666;
+            font-size: .9rem;
+            line-height: 1.3;
+        }
+
+        .subtitle span + span::before {
+            content: "•";
+            margin: 0 6px;
+            color: var(--main-blue);
+        }
+
+        /* App Grid */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .app-grid a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            padding: 20px 15px;
+            border-radius: 20px;
+            background: #ffffff;
+            color: #146fa5;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, .08);
+            transition: .25s;
+            cursor: pointer;
+        }
+
+        .app-grid a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
+        }
+
+        .app-grid span.emoji {
+            margin-bottom: 10px;
+            font-size: 2.15rem;
+            line-height: 1;
+        }
+
+        .app-grid h3 {
+            margin: 0;
+            color: var(--accent-blue);
+            font-size: 1.08rem;
+            font-weight: normal;
+        }
+
+        .app-grid p {
+            margin: 6px 0 0;
+            color: #666666;
+            font-size: .85rem;
+            line-height: 1.2;
+        }
+
+        /* Full width card helper */
+        .wide-card {
+            grid-column: 1 / -1;
+        }
+
+        /* Footer */
+        footer {
+            padding: 30px 20px;
+            color: #777777;
+            font-size: .9rem;
+            text-align: center;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .app-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .app-grid a {
+                min-height: 130px;
+                padding: 15px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main>
+        <section class="home-hero">
+            <h1>Studentato 1 Portal</h1>
+            <p class="hero-subtitle">Congregazione dei Figli di Santa Maria Immacolata</p>
+            <p class="subtitle">
+                <span>Porto Fiumicino</span>
+                <span>2026</span>
+            </p>
+        </section>
+
+        <nav class="app-grid">
+            <!-- External Links without target="_blank" so they open inside the standalone app wrapper -->
+            <a href="compendio/index.html">
+                <span class="emoji">🙏</span>
+                <h3>Compendio</h3>
+                <p>Prayer &amp; Songbook</p>
+            </a>
+
+            <a href="https://congregazionefsmi.github.io/orario">
+                <span class="emoji">🗓️</span>
+                <h3>Orario</h3>
+                <p>Liturgia · Cucina<br>Assistente · Teologia</p>
+            </a>
+
+            <a href="documentistudenti\index.html">
+                <span class="emoji">📂</span>
+                <h3>Documenti Studenti</h3>
+                <p>Google Sign-in</p>
+            </a>
+
+            <a href="https://shmiphilippines.netlify.app">
+                <span class="emoji">🌏</span>
+                <h3>SHMI Philippines</h3>
+                <p>Province website</p>
+            </a>
+
+            <a href="costituzioni.html">
+                <span class="emoji">📜</span>
+                <h3>Costituzioni</h3>
+                <p>Regola di Vita</p>
+            </a>
+
+            <a href="direttorio.html">
+                <span class="emoji">📘</span>
+                <h3>Direttorio</h3>
+                <p>Direttorio FSMI</p>
+            </a>
+
+            <a href="religiosi.html">
+                <span class="emoji">👥</span>
+                <h3>I Religiosi</h3>
+                <p>Elenco Fratelli</p>
+            </a>
+
+            <a href="about.html">
+                <span class="emoji">ℹ️</span>
+                <h3>About</h3>
+                <p>Informazioni App</p>
+            </a>
+
+            <a href="https://congregazionefsmi.github.io/dirittocanonico/" class="wide-card">
+                <span class="emoji">⚖️</span>
+                <h3>Diritto Canonico</h3>
+                <p>Canon law materials</p>
+            </a>
+        </nav>
+    </main>
+
+    <footer>
+        <p class="subtitle">
+            Seminaristi dei Figli di Santa Maria Immacolata<br>
+            Porto Fiumicino • 2026
+        </p>
+    </footer>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js")
+                    .catch(err => console.log("SW registration failed: ", err));
+            });
+        }
+    </script>
+</body>
+</html>

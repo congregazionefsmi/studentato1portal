@@ -8,13 +8,13 @@
 
     <meta name="theme-color" content="#4AAEE8">
     <meta name="mobile-web-app-capable" content="yes">
-    
+
     <!-- PWA Manifest Link -->
     <link rel="manifest" href="manifest.webmanifest">
 
     <style>
         /* ==========================================================
-           COMPENDIO THEME & STYLES
+           COMPENDIO THEME & FULL-BLEED RESPONSIVE PHONE-APP STYLES
         ========================================================== */
         :root {
             --background-color: #eaf6ff;
@@ -22,12 +22,23 @@
             --accent-blue: #1683c6;
             --link-blue: #1677b5;
             --text-color: #333333;
+            --surface-white: #ffffff;
+            --muted-text: #666666;
+            --footer-text: #777777;
+            --soft-tint: rgba(74, 174, 232, 0.14);
+            --border-tint: rgba(22, 131, 198, 0.16);
         }
 
+        /* Reset box sizing and spacing across elements */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
         }
 
         body {
@@ -41,25 +52,85 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            /* Reserve vertical space at bottom for the fixed bottom navigation bar */
+            padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         }
 
+        /* Top App Bar stretched full-bleed across mobile, tablet, and desktop */
+        .top-app-bar {
+            position: sticky;
+            top: 0;
+            z-index: 25;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-tint);
+            padding: 12px clamp(16px, 4vw, 40px);
+        }
+
+        .top-app-bar-inner {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .app-bar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .app-bar-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--main-blue);
+            flex-shrink: 0;
+        }
+
+        .app-bar-title {
+            font-size: 1.02rem;
+            font-weight: normal;
+            color: var(--accent-blue);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-bar-meta {
+            font-size: 0.82rem;
+            color: var(--link-blue);
+            background: var(--soft-tint);
+            padding: 5px 11px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Main content container stretched fluidly across viewports */
         main {
             width: 100%;
-            max-width: 850px;
+            max-width: 1280px;
             margin: 0 auto;
-            padding: 30px 20px 20px;
+            padding: 24px clamp(16px, 4vw, 40px) 20px;
             flex: 1;
         }
 
         /* Hero Header */
         .home-hero {
             text-align: center;
-            padding: 10px 0 28px;
+            padding: 8px 0 26px;
         }
 
         .home-hero h1 {
             color: var(--accent-blue);
-            font-size: 1.65rem;
+            font-size: clamp(1.55rem, 3.2vw, 2.2rem);
             font-weight: normal;
             line-height: 1.2;
             margin-bottom: 8px;
@@ -67,7 +138,7 @@
 
         .hero-subtitle {
             color: var(--main-blue);
-            font-size: 1.05rem;
+            font-size: clamp(1rem, 1.8vw, 1.2rem);
             font-style: italic;
             font-weight: normal;
             margin-bottom: 10px;
@@ -75,7 +146,7 @@
 
         .subtitle {
             margin: 4px 0 0;
-            color: #666666;
+            color: var(--muted-text);
             font-size: .9rem;
             line-height: 1.3;
         }
@@ -86,12 +157,12 @@
             color: var(--main-blue);
         }
 
-        /* App Grid */
+        /* Responsive Portal Card Grid */
         .app-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin-top: 10px;
+            gap: 14px;
+            margin-top: 8px;
         }
 
         .app-grid a {
@@ -99,21 +170,25 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 140px;
+            min-height: 142px;
             padding: 20px 15px;
             border-radius: 20px;
-            background: #ffffff;
-            color: #146fa5;
+            background: var(--surface-white);
+            color: var(--link-blue);
             text-align: center;
             text-decoration: none;
             box-shadow: 0 5px 14px rgba(0, 0, 0, .08);
-            transition: .25s;
+            transition: transform .22s ease, box-shadow .22s ease;
             cursor: pointer;
         }
 
         .app-grid a:hover {
             transform: translateY(-3px);
             box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
+        }
+
+        .app-grid a:active {
+            transform: scale(0.98);
         }
 
         .app-grid span.emoji {
@@ -131,22 +206,110 @@
 
         .app-grid p {
             margin: 6px 0 0;
-            color: #666666;
+            color: var(--muted-text);
             font-size: .85rem;
-            line-height: 1.2;
+            line-height: 1.25;
         }
 
-        /* Full width card helper */
+        /* Full width card helper across all grid columns */
         .wide-card {
             grid-column: 1 / -1;
         }
 
         /* Footer */
         footer {
-            padding: 30px 20px;
-            color: #777777;
+            width: 100%;
+            padding: 26px clamp(16px, 4vw, 40px) 20px;
+            color: var(--footer-text);
             font-size: .9rem;
             text-align: center;
+        }
+
+        /* Fixed Full-Bleed Horizontally Scrollable Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 25;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-tint);
+            padding: 7px clamp(12px, 4vw, 40px) calc(7px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .bottom-nav-track {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .bottom-nav-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .bottom-nav-item {
+            flex: 0 0 auto;
+            min-width: 88px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 54px;
+            padding: 6px 12px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--muted-text);
+            font-size: 0.76rem;
+            line-height: 1.15;
+            white-space: nowrap;
+            gap: 4px;
+            transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .bottom-nav-item:hover {
+            color: var(--accent-blue);
+            background: var(--soft-tint);
+        }
+
+        .bottom-nav-item:active {
+            transform: scale(0.96);
+        }
+
+        .bottom-nav-item span.nav-emoji {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .bottom-nav-item span.nav-label {
+            color: var(--link-blue);
+        }
+
+        /* Tablet and Desktop Stretched Grid Scaling */
+        @media (min-width: 768px) {
+            .app-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+            }
+        }
+
+        @media (min-width: 1080px) {
+            .app-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
         }
 
         /* Mobile Adjustments */
@@ -156,13 +319,24 @@
                 gap: 12px;
             }
             .app-grid a {
-                min-height: 130px;
+                min-height: 132px;
                 padding: 15px 10px;
             }
         }
     </style>
 </head>
 <body>
+
+    <!-- Top App Bar -->
+    <header class="top-app-bar" role="banner">
+        <div class="top-app-bar-inner">
+            <div class="app-bar-brand">
+                <span class="app-bar-dot" aria-hidden="true"></span>
+                <span class="app-bar-title">Studentato 1 Portal</span>
+            </div>
+            <span class="app-bar-meta" id="live-date-pill">Porto Fiumicino · 2026</span>
+        </div>
+    </header>
 
     <main>
         <section class="home-hero">
@@ -174,7 +348,7 @@
             </p>
         </section>
 
-        <nav class="app-grid">
+        <nav class="app-grid" aria-label="Applicazioni e Risorse">
             <!-- External Links without target="_blank" so they open inside the standalone app wrapper -->
             <a href="compendio/index.html">
                 <span class="emoji">🙏</span>
@@ -239,8 +413,93 @@
         </p>
     </footer>
 
-    <!-- Service Worker Registration -->
+    <!-- Horizontally Scrollable Bottom Navigation Bar (Auto-Generated from .app-grid) -->
+    <nav class="bottom-nav" aria-label="Barra di Navigazione Inferiore">
+        <div class="bottom-nav-track" id="bottom-nav-track"></div>
+    </nav>
+
+    <!-- Auto-Generated Bottom Navigation, Date Badge & Service Worker Registration -->
     <script>
+        /**
+         * Auto-generates horizontally scrollable bottom navigation links
+         * directly from every anchor inside `.app-grid` on DOMContentLoaded.
+         */
+        function buildBottomNavFromGrid() {
+            try {
+                const track = document.getElementById("bottom-nav-track");
+                const gridLinks = document.querySelectorAll(".app-grid a");
+
+                if (!track || !gridLinks.length) {
+                    return;
+                }
+
+                const fragment = document.createDocumentFragment();
+
+                gridLinks.forEach((link) => {
+                    const href = link.getAttribute("href");
+                    if (!href) {
+                        return;
+                    }
+
+                    const emojiEl = link.querySelector(".emoji");
+                    const titleEl = link.querySelector("h3");
+
+                    const emojiText = emojiEl ? emojiEl.textContent.trim() : "🔗";
+                    const titleText = titleEl ? titleEl.textContent.trim() : href;
+
+                    const navItem = document.createElement("a");
+                    navItem.href = href;
+                    navItem.className = "bottom-nav-item";
+                    navItem.setAttribute("aria-label", titleText);
+
+                    const iconSpan = document.createElement("span");
+                    iconSpan.className = "nav-emoji";
+                    iconSpan.setAttribute("aria-hidden", "true");
+                    iconSpan.textContent = emojiText;
+
+                    const labelSpan = document.createElement("span");
+                    labelSpan.className = "nav-label";
+                    labelSpan.textContent = titleText;
+
+                    navItem.appendChild(iconSpan);
+                    navItem.appendChild(labelSpan);
+                    fragment.appendChild(navItem);
+                });
+
+                track.replaceChildren(fragment);
+            } catch (error) {
+                console.error("Failed to generate bottom navigation bar:", error);
+            }
+        }
+
+        /**
+         * Updates the top app bar badge with the formatted current date in Italian.
+         */
+        function updateDateBadge() {
+            try {
+                const badge = document.getElementById("live-date-pill");
+                if (!badge) {
+                    return;
+                }
+
+                const now = new Date();
+                const formattedDate = new Intl.DateTimeFormat("it-IT", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short"
+                }).format(now);
+
+                badge.textContent = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+            } catch (error) {
+                console.log("Date badge update skipped:", error);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            buildBottomNavFromGrid();
+            updateDateBadge();
+        });
+
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
                 navigator.serviceWorker.register("./service-worker.js")

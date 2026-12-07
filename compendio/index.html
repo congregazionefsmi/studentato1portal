@@ -18,22 +18,6 @@
 
 <body>
     <main class="home">
-        <br>
-
-        <section class="home-hero">
-            <img src="images/logo.png" alt="Logo SHMI">
-
-            <div class="hero-text">
-                <h1>Compendio di Preghiere</h1>
-
-                <p class="subtitle">
-                    <em>«L’anima che ama Dio cerca continuamente
-                    di unirsi a Lui nella preghiera.»</em>
-                    <br>
-                    -Venerabile Giuseppe Frassinetti
-                </p>
-            </div>
-        </section>
 
         <section class="app-grid">
             <a href="angelus.html">
@@ -105,48 +89,13 @@
         </section>
     </main>
 
-    <footer>
-        <p class="subtitle">
-            Seminaristi dei Figli di Santa Maria Immacolata<br>
-            Porto Fiumicino • 2026
-        </p>
-    </footer>
 
-    <!-- CACHE MANAGER LINK: BROWSER / PWA ONLY -->
-    <div id="cacheManagerLink" hidden
-         style="text-align:center; padding: 10px 0 20px;">
 
-        <a href="cache-manager.html"
-           style="
-               color: #1683c6;
-               font-family: Georgia, 'Times New Roman', serif;
-               font-size: 13px;
-               text-decoration: none;
-               opacity: 0.8;
-           ">
-            ⚙ Gestione Cache
-        </a>
+
 
     </div>
 
-    <!-- SHOW CACHE MANAGER ONLY OUTSIDE CORDOVA -->
-    <script>
-        (() => {
-            const link = document.getElementById("cacheManagerLink");
 
-            function updateCacheManagerVisibility() {
-                link.hidden = !!window.cordova;
-            }
-
-            updateCacheManagerVisibility();
-
-            document.addEventListener(
-                "deviceready",
-                updateCacheManagerVisibility,
-                false
-            );
-        })();
-    </script>
 
 
 

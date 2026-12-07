@@ -51,19 +51,22 @@
             display: flex;
             flex-direction: column;
             min-height: 100dvh;
+            padding-top: calc(60px + env(safe-area-inset-top, 0px));
             padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         }
 
         .top-app-bar {
-            position: sticky;
+            position: fixed;
             top: 0;
+            left: 0;
+            right: 0;
             z-index: 25;
             width: 100%;
-            background: rgba(255, 255, 255, 0.94);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-tint);
-            padding: 12px clamp(16px, 4vw, 40px);
+            padding: 10px clamp(16px, 4vw, 40px) calc(10px + env(safe-area-inset-top, 0px));
         }
 
         .top-app-bar-inner {
@@ -79,7 +82,7 @@
         .app-bar-brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
             min-width: 0;
         }
 
@@ -102,12 +105,23 @@
             display: inline-flex;
         }
 
-        .app-bar-dot {
-            width: 10px;
-            height: 10px;
+        .app-bar-logo {
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
-            background: var(--main-blue);
+            background: linear-gradient(135deg, var(--main-blue), var(--accent-blue));
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(22, 131, 198, 0.25);
             flex-shrink: 0;
+        }
+
+        .app-bar-logo svg {
+            width: 16px;
+            height: 16px;
+            display: block;
         }
 
         .app-bar-title {
@@ -156,7 +170,7 @@
             flex: 1;
             display: none;
             flex-direction: column;
-            min-height: calc(100dvh - 132px);
+            min-height: calc(100dvh - 142px);
         }
 
         .frame-view.active {
@@ -168,7 +182,7 @@
             flex: 1;
             display: none;
             flex-direction: column;
-            min-height: calc(100dvh - 132px);
+            min-height: calc(100dvh - 142px);
         }
 
         .frame-slot.active {
@@ -180,7 +194,7 @@
             flex: 1;
             border: none;
             background: #ffffff;
-            min-height: calc(100dvh - 132px);
+            min-height: calc(100dvh - 142px);
         }
 
         .home-hero {
@@ -296,17 +310,20 @@
             padding: 7px clamp(12px, 4vw, 40px) calc(7px + env(safe-area-inset-bottom, 0px));
         }
 
+        /* Single unlimited horizontal row; 5 buttons fit at once on mobile */
         .bottom-nav-track {
             width: 100%;
             max-width: 1280px;
             margin: 0 auto;
             display: flex;
             flex-direction: row;
+            flex-wrap: nowrap;
             align-items: center;
             justify-content: flex-start;
-            gap: 8px;
+            gap: 6px;
             overflow-x: auto;
             overflow-y: hidden;
+            scroll-snap-type: x proximity;
             scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
@@ -317,21 +334,21 @@
         }
 
         .bottom-nav-item {
-            flex: 0 0 auto;
-            min-width: 88px;
+            scroll-snap-align: start;
+            flex: 0 0 calc((100% - 24px) / 5);
+            min-width: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 54px;
-            padding: 6px 12px;
+            padding: 5px 4px;
             border-radius: 14px;
             text-decoration: none;
             color: var(--muted-text);
-            font-size: 0.76rem;
-            line-height: 1.15;
-            white-space: nowrap;
-            gap: 4px;
+            font-size: 0.7rem;
+            line-height: 1.1;
+            gap: 3px;
             transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
         }
 
@@ -351,12 +368,17 @@
         }
 
         .bottom-nav-item span.nav-emoji {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             line-height: 1;
+            flex-shrink: 0;
         }
 
         .bottom-nav-item span.nav-label {
             color: var(--link-blue);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .portal-notice {
@@ -379,10 +401,34 @@
             font-size: 0.9rem;
         }
 
+        /* Tablet & Desktop (>= 768px): single row with comfortable item sizing */
         @media (min-width: 768px) {
             .app-grid {
                 grid-template-columns: repeat(3, 1fr);
                 gap: 18px;
+            }
+            .bottom-nav-track {
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                gap: 8px;
+                overflow-x: auto;
+                overflow-y: hidden;
+            }
+            .bottom-nav-item {
+                flex: 0 0 auto;
+                min-width: 96px;
+                min-height: 54px;
+                padding: 6px 12px;
+                font-size: 0.76rem;
+                gap: 4px;
+            }
+            .bottom-nav-item span.nav-emoji {
+                font-size: 1.2rem;
+            }
+            .bottom-nav-item span.nav-label {
+                max-width: none;
+                overflow: visible;
+                text-overflow: clip;
             }
         }
 
@@ -411,7 +457,13 @@
         <div class="top-app-bar-inner">
             <div class="app-bar-brand">
                 <button type="button" class="app-bar-back" id="app-bar-back" aria-label="Indietro">← Home</button>
-                <span class="app-bar-dot" id="app-bar-dot" aria-hidden="true"></span>
+                <span class="app-bar-logo" id="app-bar-logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18"/>
+                        <path d="M7.5 8.5h9"/>
+                        <path d="M5 20a7 7 0 0 1 14 0"/>
+                    </svg>
+                </span>
                 <span class="app-bar-title" id="app-bar-title">Studentato 1 Portal</span>
             </div>
             <span class="app-bar-meta" id="live-date-pill">Porto Fiumicino · 2026</span>
@@ -506,7 +558,7 @@
         const framePoolContainer = document.getElementById("frame-pool");
         const appBarTitle = document.getElementById("app-bar-title");
         const appBarBack = document.getElementById("app-bar-back");
-        const appBarDot = document.getElementById("app-bar-dot");
+        const appBarLogo = document.getElementById("app-bar-logo");
 
         const pageCache = new Map();
         const routeRegistry = new Map(); // rootHref -> routeObj
@@ -602,11 +654,6 @@
             return stack[stack.length - 1] || route.rootHref;
         }
 
-        /**
-         * Multi-level back logic:
-         * - If on a sub-page or deeper level inside the section stack, pops back to the previous level/index.
-         * - If at the section's root index (or external frame), returns `null` -> goes to Home (#home).
-         */
         function popSectionBackTarget(currentPlace, route) {
             if (!route) return null;
             if (/^https?:\/\//i.test(route.rootHref)) return null;
@@ -650,12 +697,12 @@
         function updateBackButtonLabel(route, currentPlace) {
             if (!route) {
                 appBarBack.classList.remove("visible");
-                appBarDot.style.display = "inline-block";
+                appBarLogo.style.display = "inline-flex";
                 return;
             }
 
             appBarBack.classList.add("visible");
-            appBarDot.style.display = "none";
+            appBarLogo.style.display = "none";
 
             if (hasPreviousStepInSection(currentPlace, route)) {
                 appBarBack.textContent = "← Indietro";

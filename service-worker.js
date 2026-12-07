@@ -3,7 +3,7 @@
    SERVICE WORKER
 ========================================== */
 
-const CACHE_NAME = "compendio-v1.0.2";
+const CACHE_NAME = "compendio-v1.0.3";
 const UPDATE_CACHE_NAME = CACHE_NAME + "-update";
 const STAGING_CACHE_NAME = CACHE_NAME + "-staging";
 const BACKUP_CACHE_NAME = CACHE_NAME + "-backup";
@@ -39,8 +39,8 @@ const APP_FILES = [
     "compendio/dat/about.htm",
     "compendio/dat/about_files/colorschememapping.xml",
     "compendio/dat/about_files/filelist.xml",
+    "compendio/dat/about_files/image001.png",
     "compendio/dat/about_files/image003.png",
-    "compendio/dat/about_files/image004.png",
     "compendio/dat/about_files/themedata.thmx",
     "compendio/dat/costituzioni.xlsx",
     "compendio/dat/dat-rel.xlsx",

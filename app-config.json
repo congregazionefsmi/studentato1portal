@@ -1,10 +1,10 @@
 {
-  "appName": "Compendio",
-  "packageName": "com.compendiofsmi.app",
+  "appName": "Studentato FSMI",
+  "packageName": "com.studentatoportal.app",
   "statusBarColor": "#eaf6ff",
-  "iconPath": "icons/app-icon.png",
+  "iconPath": "icons/app-icon-192.png",
   "splashScreen": true,
-  "splashImagePath": "icons/splash.png",
+  "splashImagePath": "icons/app-icon-192.png",
   "splashBackgroundColor": "#ffffff",
   "microphonePermission": true
 }

@@ -29,7 +29,6 @@
             --border-tint: rgba(22, 131, 198, 0.16);
         }
 
-        /* Reset box sizing and spacing across elements */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -51,12 +50,10 @@
             letter-spacing: .01em;
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-            /* Reserve vertical space at bottom for the fixed bottom navigation bar */
+            min-height: 100dvh;
             padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         }
 
-        /* Top App Bar stretched full-bleed across mobile, tablet, and desktop */
         .top-app-bar {
             position: sticky;
             top: 0;
@@ -86,6 +83,25 @@
             min-width: 0;
         }
 
+        .app-bar-back {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: var(--soft-tint);
+            color: var(--accent-blue);
+            border: none;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .app-bar-back.visible {
+            display: inline-flex;
+        }
+
         .app-bar-dot {
             width: 10px;
             height: 10px;
@@ -113,16 +129,60 @@
             flex-shrink: 0;
         }
 
-        /* Main content container stretched fluidly across viewports */
-        main {
+        #portal-viewport {
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+
+        #portal-viewport.switching {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        main.home-view,
+        main.fetched-view {
             width: 100%;
             max-width: 1280px;
             margin: 0 auto;
-            padding: 24px clamp(16px, 4vw, 40px) 20px;
+            padding: 24px clamp(16px, 4vw, 40px) 28px;
             flex: 1;
         }
 
-        /* Hero Header */
+        .frame-view {
+            width: 100%;
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            min-height: calc(100dvh - 132px);
+        }
+
+        .frame-view.active {
+            display: flex;
+        }
+
+        .frame-slot {
+            width: 100%;
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            min-height: calc(100dvh - 132px);
+        }
+
+        .frame-slot.active {
+            display: flex;
+        }
+
+        .frame-slot iframe {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background: #ffffff;
+            min-height: calc(100dvh - 132px);
+        }
+
         .home-hero {
             text-align: center;
             padding: 8px 0 26px;
@@ -157,7 +217,6 @@
             color: var(--main-blue);
         }
 
-        /* Responsive Portal Card Grid */
         .app-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -211,12 +270,10 @@
             line-height: 1.25;
         }
 
-        /* Full width card helper across all grid columns */
         .wide-card {
             grid-column: 1 / -1;
         }
 
-        /* Footer */
         footer {
             width: 100%;
             padding: 26px clamp(16px, 4vw, 40px) 20px;
@@ -225,7 +282,6 @@
             text-align: center;
         }
 
-        /* Fixed Full-Bleed Horizontally Scrollable Bottom Navigation Bar */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -279,9 +335,15 @@
             transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
         }
 
-        .bottom-nav-item:hover {
+        .bottom-nav-item:hover,
+        .bottom-nav-item.active {
             color: var(--accent-blue);
             background: var(--soft-tint);
+        }
+
+        .bottom-nav-item.active .nav-label {
+            font-weight: bold;
+            color: var(--accent-blue);
         }
 
         .bottom-nav-item:active {
@@ -297,7 +359,26 @@
             color: var(--link-blue);
         }
 
-        /* Tablet and Desktop Stretched Grid Scaling */
+        .portal-notice {
+            background: var(--surface-white);
+            border: 1px solid var(--border-tint);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, .06);
+        }
+
+        .portal-notice a {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: var(--main-blue);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
         @media (min-width: 768px) {
             .app-grid {
                 grid-template-columns: repeat(3, 1fr);
@@ -312,7 +393,6 @@
             }
         }
 
-        /* Mobile Adjustments */
         @media (max-width: 600px) {
             .app-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -327,143 +407,328 @@
 </head>
 <body>
 
-    <!-- Top App Bar -->
     <header class="top-app-bar" role="banner">
         <div class="top-app-bar-inner">
             <div class="app-bar-brand">
-                <span class="app-bar-dot" aria-hidden="true"></span>
-                <span class="app-bar-title">Studentato 1 Portal</span>
+                <button type="button" class="app-bar-back" id="app-bar-back" aria-label="Indietro">← Home</button>
+                <span class="app-bar-dot" id="app-bar-dot" aria-hidden="true"></span>
+                <span class="app-bar-title" id="app-bar-title">Studentato 1 Portal</span>
             </div>
             <span class="app-bar-meta" id="live-date-pill">Porto Fiumicino · 2026</span>
         </div>
     </header>
 
-    <main>
-        <section class="home-hero">
-            <h1>Studentato 1 Portal</h1>
-            <p class="hero-subtitle">Congregazione dei Figli di Santa Maria Immacolata</p>
-            <p class="subtitle">
-                <span>Porto Fiumicino</span>
-                <span>2026</span>
-            </p>
-        </section>
+    <div id="portal-viewport">
+        <main class="home-view" id="home-view">
+            <section class="home-hero">
+                <h1>Studentato 1 Portal</h1>
+                <p class="hero-subtitle">Congregazione dei Figli di Santa Maria Immacolata</p>
+                <p class="subtitle">
+                    <span>Porto Fiumicino</span>
+                    <span>2026</span>
+                </p>
+            </section>
 
-        <nav class="app-grid" aria-label="Applicazioni e Risorse">
-            <!-- External Links without target="_blank" so they open inside the standalone app wrapper -->
-            <a href="compendio/index.html">
-                <span class="emoji">🙏</span>
-                <h3>Compendio</h3>
-                <p>Prayer &amp; Songbook</p>
-            </a>
+            <nav class="app-grid" id="app-grid" aria-label="Applicazioni e Risorse">
+                <a href="compendio/index.html" data-mode="frame">
+                    <span class="emoji">🙏</span>
+                    <h3>Compendio</h3>
+                    <p>Prayer &amp; Songbook</p>
+                </a>
 
-            <a href="https://congregazionefsmi.github.io/orario">
-                <span class="emoji">🗓️</span>
-                <h3>Orario</h3>
-                <p>Liturgia · Cucina<br>Assistente · Teologia</p>
-            </a>
+                <a href="https://congregazionefsmi.github.io/orario" data-mode="frame">
+                    <span class="emoji">🗓️</span>
+                    <h3>Orario</h3>
+                    <p>Liturgia · Cucina<br>Assistente · Teologia</p>
+                </a>
 
-            <a href="documentistudenti\index.html">
-                <span class="emoji">📂</span>
-                <h3>Documenti Studenti</h3>
-                <p>Google Sign-in</p>
-            </a>
+                <a href="documentistudenti/index.html" data-mode="frame">
+                    <span class="emoji">📂</span>
+                    <h3>Documenti Studenti</h3>
+                    <p>Google Sign-in</p>
+                </a>
 
-            <a href="https://shmiphilippines.netlify.app">
-                <span class="emoji">🌏</span>
-                <h3>SHMI Philippines</h3>
-                <p>Province website</p>
-            </a>
+                <a href="https://shmiphilippines.netlify.app" data-mode="frame">
+                    <span class="emoji">🌏</span>
+                    <h3>SHMI Philippines</h3>
+                    <p>Province website</p>
+                </a>
 
-            <a href="costituzioni.html">
-                <span class="emoji">📜</span>
-                <h3>Costituzioni</h3>
-                <p>Regola di Vita</p>
-            </a>
+                <a href="costituzioni.html" data-mode="fetch">
+                    <span class="emoji">📜</span>
+                    <h3>Costituzioni</h3>
+                    <p>Regola di Vita</p>
+                </a>
 
-            <a href="direttorio.html">
-                <span class="emoji">📘</span>
-                <h3>Direttorio</h3>
-                <p>Direttorio FSMI</p>
-            </a>
+                <a href="direttorio.html" data-mode="fetch">
+                    <span class="emoji">📘</span>
+                    <h3>Direttorio</h3>
+                    <p>Direttorio FSMI</p>
+                </a>
 
-            <a href="religiosi.html">
-                <span class="emoji">👥</span>
-                <h3>I Religiosi</h3>
-                <p>Elenco Fratelli</p>
-            </a>
+                <a href="religiosi.html" data-mode="fetch">
+                    <span class="emoji">👥</span>
+                    <h3>I Religiosi</h3>
+                    <p>Elenco Fratelli</p>
+                </a>
 
-            <a href="about.html">
-                <span class="emoji">ℹ️</span>
-                <h3>About</h3>
-                <p>Informazioni App</p>
-            </a>
+                <a href="about.html" data-mode="fetch">
+                    <span class="emoji">ℹ️</span>
+                    <h3>About</h3>
+                    <p>Informazioni App</p>
+                </a>
 
-            <a href="https://congregazionefsmi.github.io/dirittocanonico/" class="wide-card">
-                <span class="emoji">⚖️</span>
-                <h3>Diritto Canonico</h3>
-                <p>Canon law materials</p>
-            </a>
-        </nav>
-    </main>
+                <a href="https://congregazionefsmi.github.io/dirittocanonico/" data-mode="frame" class="wide-card">
+                    <span class="emoji">⚖️</span>
+                    <h3>Diritto Canonico</h3>
+                    <p>Canon law materials</p>
+                </a>
+            </nav>
 
-    <footer>
-        <p class="subtitle">
-            Seminaristi dei Figli di Santa Maria Immacolata<br>
-            Porto Fiumicino • 2026
-        </p>
-    </footer>
+            <footer>
+                <p class="subtitle">
+                    Seminaristi dei Figli di Santa Maria Immacolata<br>
+                    Porto Fiumicino • 2026
+                </p>
+            </footer>
+        </main>
 
-    <!-- Horizontally Scrollable Bottom Navigation Bar (Auto-Generated from .app-grid) -->
+        <div class="frame-view" id="frame-pool"></div>
+    </div>
+
     <nav class="bottom-nav" aria-label="Barra di Navigazione Inferiore">
         <div class="bottom-nav-track" id="bottom-nav-track"></div>
     </nav>
 
-    <!-- Auto-Generated Bottom Navigation, Date Badge & Service Worker Registration -->
     <script>
+        const viewport = document.getElementById("portal-viewport");
+        const homeViewTemplate = document.getElementById("home-view");
+        const framePoolContainer = document.getElementById("frame-pool");
+        const appBarTitle = document.getElementById("app-bar-title");
+        const appBarBack = document.getElementById("app-bar-back");
+        const appBarDot = document.getElementById("app-bar-dot");
+
+        const pageCache = new Map();
+        const routeRegistry = new Map(); // rootHref -> routeObj
+        const liveFrames = new Map(); // rootHref -> { slot, iframe, defaultHref, currentPlace }
+        const sectionStacks = new Map(); // rootHref -> string[] (multi-level history inside section)
+
+        let activeState = { route: null, place: null };
+        let historyGuardReady = false;
+
+        function getPortalBaseUrl() {
+            const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
+            return `${window.location.origin}${dirPath}`;
+        }
+
+        function normalizeIndexPath(path) {
+            if (!path || /^https?:\/\//i.test(path)) return path;
+            const [beforeHash, hashPart] = path.split("#");
+            const cleaned = beforeHash.replace(/\\/g, "/").replace(/^\/+/, "");
+            const normalizedFile = cleaned.endsWith("/") ? `${cleaned}index.html` : cleaned;
+            return hashPart ? `${normalizedFile}#${hashPart}` : normalizedFile;
+        }
+
+        function stripHash(place) {
+            return (place || "").split("#")[0];
+        }
+
+        function syncHashOnly(hashStr) {
+            if (window.location.hash !== hashStr) {
+                history.replaceState(history.state || { portal: true }, "", hashStr);
+            }
+        }
+
+        function ensureHistorySentinel() {
+            if (historyGuardReady) return;
+            historyGuardReady = true;
+            const currentHash = window.location.hash || "#home";
+            history.replaceState({ portalRoot: true, hash: currentHash }, "", currentHash);
+            history.pushState({ portalActive: true, hash: currentHash }, "", currentHash);
+        }
+
+        function resolveHash(rawHash) {
+            const rawClean = decodeURIComponent((rawHash || "#home").replace(/^#/, "")).replace(/\\/g, "/");
+            if (!rawClean || rawClean === "home") {
+                return { route: null, subPath: null };
+            }
+
+            const normalizedClean = normalizeIndexPath(rawClean);
+            const cleanNoHash = stripHash(normalizedClean);
+
+            for (const [rootHref, route] of routeRegistry.entries()) {
+                if (cleanNoHash === normalizeIndexPath(rootHref) || rawClean === rootHref) {
+                    return { route, subPath: normalizedClean };
+                }
+            }
+
+            for (const [rootHref, route] of routeRegistry.entries()) {
+                const folder = rootHref.includes("/") ? rootHref.slice(0, rootHref.lastIndexOf("/") + 1) : "";
+                if (folder && cleanNoHash.startsWith(folder)) {
+                    return { route, subPath: normalizedClean };
+                }
+            }
+
+            return { route: null, subPath: null };
+        }
+
+        function getSectionStack(route) {
+            if (!sectionStacks.has(route.rootHref)) {
+                const saved = sessionStorage.getItem(`frame_last_${route.rootHref}`);
+                const initial = saved ? [normalizeIndexPath(saved)] : [route.rootHref];
+                sectionStacks.set(route.rootHref, initial);
+            }
+            return sectionStacks.get(route.rootHref);
+        }
+
+        function recordSectionPlace(route, relPlace) {
+            if (!route || !relPlace || /^https?:\/\//i.test(relPlace)) return;
+            const normalized = normalizeIndexPath(relPlace);
+            const stack = getSectionStack(route);
+            if (stack[stack.length - 1] !== normalized) {
+                stack.push(normalized);
+            }
+            sessionStorage.setItem(`frame_last_${route.rootHref}`, normalized);
+        }
+
+        function resetSectionStack(route) {
+            sectionStacks.set(route.rootHref, [route.rootHref]);
+            sessionStorage.removeItem(`frame_last_${route.rootHref}`);
+        }
+
+        function getSavedPlace(route) {
+            if (!route || route.mode !== "frame") return route ? route.rootHref : null;
+            const stack = getSectionStack(route);
+            return stack[stack.length - 1] || route.rootHref;
+        }
+
         /**
-         * Auto-generates horizontally scrollable bottom navigation links
-         * directly from every anchor inside `.app-grid` on DOMContentLoaded.
+         * Multi-level back logic:
+         * - If on a sub-page or deeper level inside the section stack, pops back to the previous level/index.
+         * - If at the section's root index (or external frame), returns `null` -> goes to Home (#home).
          */
+        function popSectionBackTarget(currentPlace, route) {
+            if (!route) return null;
+            if (/^https?:\/\//i.test(route.rootHref)) return null;
+
+            const normalizedCurrent = normalizeIndexPath(currentPlace || route.rootHref);
+            const normalizedRoot = normalizeIndexPath(route.rootHref);
+            const stack = getSectionStack(route);
+
+            if (stack[stack.length - 1] === normalizedCurrent && stack.length > 1) {
+                stack.pop();
+                const prevPlace = stack[stack.length - 1] || normalizedRoot;
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, prevPlace);
+                return prevPlace;
+            }
+
+            const [currentFile, currentAnchor] = normalizedCurrent.split("#");
+            if (currentFile === normalizedRoot && currentAnchor) {
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, normalizedRoot);
+                return normalizedRoot;
+            }
+
+            const fileName = (currentFile || "").split("/").pop() || "";
+            if (fileName && fileName !== "index.html") {
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, normalizedRoot);
+                return normalizedRoot;
+            }
+
+            return null;
+        }
+
+        function hasPreviousStepInSection(currentPlace, route) {
+            if (!route || /^https?:\/\//i.test(route.rootHref)) return false;
+            const normalizedCurrent = normalizeIndexPath(currentPlace || route.rootHref);
+            const normalizedRoot = normalizeIndexPath(route.rootHref);
+            const stack = getSectionStack(route);
+            if (stack.length > 1 && !(stack.length === 1 && stack[0] === normalizedRoot)) return true;
+            if (normalizedCurrent !== normalizedRoot) return true;
+            return false;
+        }
+
+        function updateBackButtonLabel(route, currentPlace) {
+            if (!route) {
+                appBarBack.classList.remove("visible");
+                appBarDot.style.display = "inline-block";
+                return;
+            }
+
+            appBarBack.classList.add("visible");
+            appBarDot.style.display = "none";
+
+            if (hasPreviousStepInSection(currentPlace, route)) {
+                appBarBack.textContent = "← Indietro";
+                appBarBack.setAttribute("aria-label", `Torna indietro in ${route.title}`);
+            } else {
+                appBarBack.textContent = "← Home";
+                appBarBack.setAttribute("aria-label", "Torna alla Home");
+            }
+        }
+
+        function handleBack() {
+            const route = activeState.route;
+            if (!route) {
+                openHome();
+                return;
+            }
+
+            let activePlace = activeState.place || route.rootHref;
+            if (route.mode === "frame" && liveFrames.has(route.rootHref)) {
+                const entry = liveFrames.get(route.rootHref);
+                const livePlace = readFrameRelativePlace(entry.iframe);
+                if (livePlace) activePlace = livePlace;
+            }
+
+            const target = popSectionBackTarget(activePlace, route);
+            if (!target) {
+                openHome();
+                return;
+            }
+
+            if (route.mode === "frame" && liveFrames.has(route.rootHref)) {
+                const entry = liveFrames.get(route.rootHref);
+                entry.currentPlace = target;
+                entry.iframe.src = target;
+            }
+            openRoute(route, target, { forceSrc: true, skipPush: true });
+        }
+
         function buildBottomNavFromGrid() {
             try {
                 const track = document.getElementById("bottom-nav-track");
-                const gridLinks = document.querySelectorAll(".app-grid a");
-
-                if (!track || !gridLinks.length) {
-                    return;
-                }
+                const gridLinks = homeViewTemplate.querySelectorAll(".app-grid a");
+                if (!track || !gridLinks.length) return;
 
                 const fragment = document.createDocumentFragment();
+                fragment.appendChild(createNavButton(null, "🏠", "Home"));
 
                 gridLinks.forEach((link) => {
-                    const href = link.getAttribute("href");
-                    if (!href) {
-                        return;
-                    }
+                    const rawHref = link.getAttribute("href");
+                    if (!rawHref) return;
 
+                    const cleanHref = rawHref.replace(/\\/g, "/");
                     const emojiEl = link.querySelector(".emoji");
                     const titleEl = link.querySelector("h3");
 
                     const emojiText = emojiEl ? emojiEl.textContent.trim() : "🔗";
-                    const titleText = titleEl ? titleEl.textContent.trim() : href;
+                    const titleText = titleEl ? titleEl.textContent.trim() : cleanHref;
+                    const isExternal = /^https?:\/\//i.test(cleanHref);
+                    const mode = link.dataset.mode || (isExternal ? "frame" : "fetch");
 
-                    const navItem = document.createElement("a");
-                    navItem.href = href;
-                    navItem.className = "bottom-nav-item";
-                    navItem.setAttribute("aria-label", titleText);
+                    const routeObj = {
+                        rootHref: cleanHref,
+                        title: titleText,
+                        mode: mode
+                    };
+                    routeRegistry.set(cleanHref, routeObj);
 
-                    const iconSpan = document.createElement("span");
-                    iconSpan.className = "nav-emoji";
-                    iconSpan.setAttribute("aria-hidden", "true");
-                    iconSpan.textContent = emojiText;
+                    link.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        openRoute(routeObj, getSavedPlace(routeObj));
+                    });
 
-                    const labelSpan = document.createElement("span");
-                    labelSpan.className = "nav-label";
-                    labelSpan.textContent = titleText;
-
-                    navItem.appendChild(iconSpan);
-                    navItem.appendChild(labelSpan);
-                    fragment.appendChild(navItem);
+                    fragment.appendChild(createNavButton(routeObj, emojiText, titleText));
                 });
 
                 track.replaceChildren(fragment);
@@ -472,15 +737,242 @@
             }
         }
 
-        /**
-         * Updates the top app bar badge with the formatted current date in Italian.
-         */
+        function createNavButton(routeObj, emoji, label) {
+            const navItem = document.createElement("a");
+            navItem.href = routeObj ? `#${encodeURIComponent(routeObj.rootHref)}` : "#home";
+            navItem.className = "bottom-nav-item";
+            navItem.dataset.rootHref = routeObj ? routeObj.rootHref : "#home";
+            navItem.setAttribute("aria-label", label);
+
+            const iconSpan = document.createElement("span");
+            iconSpan.className = "nav-emoji";
+            iconSpan.setAttribute("aria-hidden", "true");
+            iconSpan.textContent = emoji;
+
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "nav-label";
+            labelSpan.textContent = label;
+
+            navItem.appendChild(iconSpan);
+            navItem.appendChild(labelSpan);
+
+            navItem.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!routeObj) {
+                    openHome();
+                    return;
+                }
+
+                // Tapping the already-active frame tab resets that section back to its index.html
+                if (activeState.route && activeState.route.rootHref === routeObj.rootHref && liveFrames.has(routeObj.rootHref)) {
+                    const entry = liveFrames.get(routeObj.rootHref);
+                    resetSectionStack(routeObj);
+                    entry.currentPlace = entry.defaultHref;
+                    entry.iframe.src = entry.defaultHref;
+                    openRoute(routeObj, entry.defaultHref, { forceSrc: true, skipPush: true });
+                    return;
+                }
+
+                openRoute(routeObj, getSavedPlace(routeObj));
+            });
+
+            return navItem;
+        }
+
+        function syncNavActive(activeRootKey) {
+            document.querySelectorAll(".bottom-nav-item").forEach((item) => {
+                const isActive = item.dataset.rootHref === activeRootKey;
+                item.classList.toggle("active", isActive);
+                if (isActive) {
+                    item.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                }
+            });
+        }
+
+        function hideFetchedViewIfAny() {
+            const fetched = viewport.querySelector("main.fetched-view");
+            if (fetched) fetched.remove();
+        }
+
+        function openHome() {
+            activeState = { route: null, place: null };
+            syncHashOnly("#home");
+            syncNavActive("#home");
+
+            framePoolContainer.classList.remove("active");
+            liveFrames.forEach(({ slot }) => slot.classList.remove("active"));
+            hideFetchedViewIfAny();
+
+            viewport.classList.add("switching");
+            appBarTitle.textContent = "Studentato 1 Portal";
+            updateBackButtonLabel(null, null);
+
+            homeViewTemplate.style.display = "";
+            if (!homeViewTemplate.isConnected) {
+                viewport.prepend(homeViewTemplate);
+            }
+
+            window.scrollTo({ top: 0, behavior: "instant" });
+            requestAnimationFrame(() => viewport.classList.remove("switching"));
+        }
+
+        function readFrameRelativePlace(iframe) {
+            try {
+                const fullHref = iframe.contentWindow?.location?.href;
+                if (!fullHref || fullHref === "about:blank") return null;
+
+                const baseHref = getPortalBaseUrl();
+                const target = new URL(fullHref);
+                if (target.origin !== window.location.origin) return null;
+                const cleanTargetHref = `${target.origin}${target.pathname}`;
+                if (!cleanTargetHref.startsWith(baseHref)) return null;
+
+                const rel = cleanTargetHref.slice(baseHref.length) || "index.html";
+                const normalizedRel = rel.endsWith("/") ? `${rel}index.html` : rel;
+                const innerHash = target.hash || "";
+                return `${normalizedRel}${innerHash}`;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function syncFrameLocation(route, entry) {
+            const relPlace = readFrameRelativePlace(entry.iframe);
+            if (!relPlace) return;
+            entry.currentPlace = relPlace;
+            recordSectionPlace(route, relPlace);
+            if (activeState.route && activeState.route.rootHref === route.rootHref) {
+                activeState.place = relPlace;
+                updateBackButtonLabel(route, relPlace);
+                syncHashOnly(`#${encodeURIComponent(relPlace)}`);
+            }
+        }
+
+        function getOrCreateFrame(route, targetPlace, forceSrc = false) {
+            const rootHref = route.rootHref;
+            const savedPlace = getSavedPlace(route) || rootHref;
+            const desiredPlace = targetPlace || savedPlace;
+
+            if (liveFrames.has(rootHref)) {
+                const existing = liveFrames.get(rootHref);
+                const currentLivePlace = readFrameRelativePlace(existing.iframe) || existing.currentPlace || rootHref;
+                if (forceSrc || (desiredPlace && currentLivePlace !== desiredPlace)) {
+                    existing.currentPlace = desiredPlace;
+                    existing.iframe.src = desiredPlace;
+                }
+                return existing.slot;
+            }
+
+            const slot = document.createElement("div");
+            slot.className = "frame-slot";
+
+            const iframe = document.createElement("iframe");
+            iframe.src = desiredPlace;
+            iframe.title = route.title;
+            iframe.setAttribute("allow", "fullscreen; microphone");
+
+            const entry = { slot, iframe, defaultHref: rootHref, currentPlace: desiredPlace };
+            liveFrames.set(rootHref, entry);
+
+            iframe.addEventListener("load", () => {
+                syncFrameLocation(route, entry);
+                try {
+                    iframe.contentWindow.addEventListener("hashchange", () => {
+                        syncFrameLocation(route, entry);
+                    });
+                } catch (_) {
+                    // Cross-origin frame
+                }
+            });
+
+            slot.appendChild(iframe);
+            framePoolContainer.appendChild(slot);
+            return slot;
+        }
+
+        async function openRoute(route, targetPlace, options = {}) {
+            if (!route) {
+                openHome();
+                return;
+            }
+
+            const currentPlace = targetPlace || getSavedPlace(route) || route.rootHref;
+            activeState = { route, place: currentPlace };
+            if (!options.skipPush) {
+                recordSectionPlace(route, currentPlace);
+            }
+            syncHashOnly(`#${encodeURIComponent(currentPlace)}`);
+            syncNavActive(route.rootHref);
+
+            homeViewTemplate.style.display = "none";
+            liveFrames.forEach(({ slot }) => slot.classList.remove("active"));
+
+            viewport.classList.add("switching");
+            appBarTitle.textContent = route.title;
+            updateBackButtonLabel(route, currentPlace);
+
+            if (route.mode === "frame") {
+                hideFetchedViewIfAny();
+                const activeSlot = getOrCreateFrame(route, currentPlace, Boolean(options.forceSrc));
+                framePoolContainer.classList.add("active");
+                activeSlot.classList.add("active");
+                requestAnimationFrame(() => viewport.classList.remove("switching"));
+                return;
+            }
+
+            framePoolContainer.classList.remove("active");
+            hideFetchedViewIfAny();
+
+            const mainContainer = document.createElement("main");
+            mainContainer.className = "fetched-view";
+
+            try {
+                let extractedHTML;
+                if (pageCache.has(route.rootHref)) {
+                    extractedHTML = pageCache.get(route.rootHref);
+                } else {
+                    const response = await fetch(route.rootHref);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const rawHTML = await response.text();
+
+                    const doc = new DOMParser().parseFromString(rawHTML, "text/html");
+                    const contentRoot = doc.querySelector("main") || doc.body;
+                    extractedHTML = contentRoot.innerHTML;
+                    pageCache.set(route.rootHref, extractedHTML);
+                }
+
+                mainContainer.innerHTML = extractedHTML;
+                reexecuteScripts(mainContainer);
+            } catch (err) {
+                mainContainer.innerHTML = `
+                    <div class="portal-notice">
+                        <p>Impossibile caricare <strong>${route.title}</strong> (${err.message}).</p>
+                        <a href="${route.rootHref}">Apri direttamente</a>
+                    </div>
+                `;
+            }
+
+            viewport.appendChild(mainContainer);
+            window.scrollTo({ top: 0, behavior: "instant" });
+            requestAnimationFrame(() => viewport.classList.remove("switching"));
+        }
+
+        function reexecuteScripts(container) {
+            container.querySelectorAll("script").forEach((oldScript) => {
+                const newScript = document.createElement("script");
+                if (oldScript.src) {
+                    newScript.src = oldScript.src;
+                } else {
+                    newScript.textContent = oldScript.textContent;
+                }
+                oldScript.replaceWith(newScript);
+            });
+        }
+
         function updateDateBadge() {
             try {
                 const badge = document.getElementById("live-date-pill");
-                if (!badge) {
-                    return;
-                }
+                if (!badge) return;
 
                 const now = new Date();
                 const formattedDate = new Intl.DateTimeFormat("it-IT", {
@@ -495,9 +987,26 @@
             }
         }
 
+        appBarBack.addEventListener("click", handleBack);
+
+        window.addEventListener("popstate", () => {
+            history.pushState({ portalActive: true }, "", window.location.hash || "#home");
+            handleBack();
+        });
+
         document.addEventListener("DOMContentLoaded", () => {
             buildBottomNavFromGrid();
             updateDateBadge();
+            ensureHistorySentinel();
+
+            const { route, subPath } = resolveHash(window.location.hash);
+            if (route) {
+                const resolvedPlace = subPath || getSavedPlace(route);
+                recordSectionPlace(route, resolvedPlace);
+                openRoute(route, resolvedPlace, { skipPush: true });
+            } else {
+                openHome();
+            }
         });
 
         if ("serviceWorker" in navigator) {

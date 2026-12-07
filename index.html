@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Studentato 1 Portal</title>
+    <title>Studentato FSMI Portal</title>
 
     <meta name="theme-color" content="#4AAEE8">
     <meta name="mobile-web-app-capable" content="yes">
@@ -109,18 +109,20 @@
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--main-blue), var(--accent-blue));
+            background: #ffffff;
             color: #ffffff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             box-shadow: 0 2px 6px rgba(22, 131, 198, 0.25);
+            overflow: hidden;
             flex-shrink: 0;
         }
 
-        .app-bar-logo svg {
-            width: 16px;
-            height: 16px;
+        .app-bar-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             display: block;
         }
 
@@ -458,13 +460,9 @@
             <div class="app-bar-brand">
                 <button type="button" class="app-bar-back" id="app-bar-back" aria-label="Indietro">← Home</button>
                 <span class="app-bar-logo" id="app-bar-logo" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3v18"/>
-                        <path d="M7.5 8.5h9"/>
-                        <path d="M5 20a7 7 0 0 1 14 0"/>
-                    </svg>
+                    <img src="icons/app-icon-192.png" alt="Studentato 1 Portal">
                 </span>
-                <span class="app-bar-title" id="app-bar-title">Studentato 1 Portal</span>
+                <span class="app-bar-title" id="app-bar-title">Studentato FSMI Portal</span>
             </div>
             <span class="app-bar-meta" id="live-date-pill">Porto Fiumicino · 2026</span>
         </div>
@@ -473,7 +471,7 @@
     <div id="portal-viewport">
         <main class="home-view" id="home-view">
             <section class="home-hero">
-                <h1>Studentato 1 Portal</h1>
+                <h1>Studentato FSMI Portal</h1>
                 <p class="hero-subtitle">Congregazione dei Figli di Santa Maria Immacolata</p>
                 <p class="subtitle">
                     <span>Porto Fiumicino</span>
@@ -506,25 +504,25 @@
                     <p>Province website</p>
                 </a>
 
-                <a href="costituzioni.html" data-mode="fetch">
+                <a href="compendio/costituzioni.html" data-mode="frame">
                     <span class="emoji">📜</span>
                     <h3>Costituzioni</h3>
                     <p>Regola di Vita</p>
                 </a>
 
-                <a href="direttorio.html" data-mode="fetch">
+                <a href="compendio/direttorio.html" data-mode="frame">
                     <span class="emoji">📘</span>
                     <h3>Direttorio</h3>
                     <p>Direttorio FSMI</p>
                 </a>
 
-                <a href="religiosi.html" data-mode="fetch">
+                <a href="compendio/religiosi.html" data-mode="frame">
                     <span class="emoji">👥</span>
                     <h3>I Religiosi</h3>
                     <p>Elenco Fratelli</p>
                 </a>
 
-                <a href="about.html" data-mode="fetch">
+                <a href="compendio/about.html" data-mode="frame">
                     <span class="emoji">ℹ️</span>
                     <h3>About</h3>
                     <p>Informazioni App</p>
@@ -851,7 +849,7 @@
             hideFetchedViewIfAny();
 
             viewport.classList.add("switching");
-            appBarTitle.textContent = "Studentato 1 Portal";
+            appBarTitle.textContent = "Studentato FSMI Portal";
             updateBackButtonLabel(null, null);
 
             homeViewTemplate.style.display = "";

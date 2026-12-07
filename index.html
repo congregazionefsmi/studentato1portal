@@ -27,6 +27,8 @@
             --footer-text: #777777;
             --soft-tint: rgba(74, 174, 232, 0.14);
             --border-tint: rgba(22, 131, 198, 0.16);
+            --top-bar-height: calc(52px + env(safe-area-inset-top, 0px));
+            --bottom-bar-height: calc(70px + env(safe-area-inset-bottom, 0px));
         }
 
         * {
@@ -37,10 +39,8 @@
 
         html, body {
             width: 100%;
-            overflow-x: hidden;
-        }
-
-        body {
+            height: 100%;
+            overflow: hidden;
             margin: 0;
             background: var(--background-color);
             color: var(--text-color);
@@ -48,11 +48,6 @@
             font-size: 17px;
             line-height: 1.24;
             letter-spacing: .01em;
-            display: flex;
-            flex-direction: column;
-            min-height: 100dvh;
-            padding-top: calc(60px + env(safe-area-inset-top, 0px));
-            padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         }
 
         .top-app-bar {
@@ -62,11 +57,12 @@
             right: 0;
             z-index: 25;
             width: 100%;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            height: var(--top-bar-height);
+            background: #ffffff;
             border-bottom: 1px solid var(--border-tint);
-            padding: 10px clamp(16px, 4vw, 40px) calc(10px + env(safe-area-inset-top, 0px));
+            padding: env(safe-area-inset-top, 0px) clamp(16px, 4vw, 40px) 0;
+            display: flex;
+            align-items: center;
         }
 
         .top-app-bar-inner {
@@ -146,16 +142,19 @@
         }
 
         #portal-viewport {
+            position: fixed;
+            top: var(--top-bar-height);
+            bottom: var(--bottom-bar-height);
+            left: 0;
+            right: 0;
             width: 100%;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            transition: opacity 0.18s ease, transform 0.18s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
         }
 
-        #portal-viewport.switching {
-            opacity: 0;
-            transform: translateY(4px);
+        body.frame-mode #portal-viewport {
+            overflow: hidden;
         }
 
         main.home-view,
@@ -164,15 +163,15 @@
             max-width: 1280px;
             margin: 0 auto;
             padding: 24px clamp(16px, 4vw, 40px) 28px;
-            flex: 1;
         }
 
         .frame-view {
             width: 100%;
-            flex: 1;
+            height: 100%;
             display: none;
             flex-direction: column;
-            min-height: calc(100dvh - 142px);
+            margin: 0;
+            padding: 0;
         }
 
         .frame-view.active {
@@ -181,10 +180,11 @@
 
         .frame-slot {
             width: 100%;
-            flex: 1;
+            height: 100%;
             display: none;
             flex-direction: column;
-            min-height: calc(100dvh - 142px);
+            margin: 0;
+            padding: 0;
         }
 
         .frame-slot.active {
@@ -193,10 +193,13 @@
 
         .frame-slot iframe {
             width: 100%;
+            height: 100%;
             flex: 1;
             border: none;
+            margin: 0;
+            padding: 0;
             background: #ffffff;
-            min-height: calc(100dvh - 142px);
+            display: block;
         }
 
         .home-hero {
@@ -253,17 +256,7 @@
             text-align: center;
             text-decoration: none;
             box-shadow: 0 5px 14px rgba(0, 0, 0, .08);
-            transition: transform .22s ease, box-shadow .22s ease;
             cursor: pointer;
-        }
-
-        .app-grid a:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
-        }
-
-        .app-grid a:active {
-            transform: scale(0.98);
         }
 
         .app-grid span.emoji {
@@ -305,11 +298,12 @@
             right: 0;
             z-index: 25;
             width: 100%;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            height: var(--bottom-bar-height);
+            background: #ffffff;
             border-top: 1px solid var(--border-tint);
-            padding: 7px clamp(12px, 4vw, 40px) calc(7px + env(safe-area-inset-bottom, 0px));
+            padding: 6px clamp(12px, 4vw, 40px) calc(6px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            align-items: center;
         }
 
         /* Single unlimited horizontal row; 5 buttons fit at once on mobile */
@@ -325,8 +319,6 @@
             gap: 6px;
             overflow-x: auto;
             overflow-y: hidden;
-            scroll-snap-type: x proximity;
-            scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
         }
@@ -336,7 +328,6 @@
         }
 
         .bottom-nav-item {
-            scroll-snap-align: start;
             flex: 0 0 calc((100% - 24px) / 5);
             min-width: 0;
             display: flex;
@@ -351,10 +342,8 @@
             font-size: 0.7rem;
             line-height: 1.1;
             gap: 3px;
-            transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
         }
 
-        .bottom-nav-item:hover,
         .bottom-nav-item.active {
             color: var(--accent-blue);
             background: var(--soft-tint);
@@ -363,10 +352,6 @@
         .bottom-nav-item.active .nav-label {
             font-weight: bold;
             color: var(--accent-blue);
-        }
-
-        .bottom-nav-item:active {
-            transform: scale(0.96);
         }
 
         .bottom-nav-item span.nav-emoji {
@@ -486,6 +471,12 @@
                     <p>Prayer &amp; Songbook</p>
                 </a>
 
+                <a href="compendio/songbook.html" data-mode="frame">
+                    <span class="emoji">🎵</span>
+                    <h3>Songbook</h3>
+                    <p>Canti &amp; Spartiti</p>
+                </a>
+
                 <a href="https://congregazionefsmi.github.io/orario" data-mode="frame">
                     <span class="emoji">🗓️</span>
                     <h3>Orario</h3>
@@ -528,6 +519,12 @@
                     <p>Informazioni App</p>
                 </a>
 
+                <a href="compendio/archivio.html" data-mode="frame">
+                    <span class="emoji">🗂️</span>
+                    <h3>Archivio</h3>
+                    <p>Risorse &amp; Note</p>
+                </a>
+
                 <a href="https://congregazionefsmi.github.io/dirittocanonico/" data-mode="frame" class="wide-card">
                     <span class="emoji">⚖️</span>
                     <h3>Diritto Canonico</h3>
@@ -566,6 +563,10 @@
         let activeState = { route: null, place: null };
         let historyGuardReady = false;
 
+        function setFrameMode(enabled) {
+            document.body.classList.toggle("frame-mode", Boolean(enabled));
+        }
+
         function getPortalBaseUrl() {
             const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
             return `${window.location.origin}${dirPath}`;
@@ -581,6 +582,17 @@
 
         function stripHash(place) {
             return (place || "").split("#")[0];
+        }
+
+        function isNonIndexMainRoute(route) {
+            if (!route || /^https?:\/\//i.test(route.rootHref)) return false;
+            const cleanRoot = stripHash(normalizeIndexPath(route.rootHref));
+            const fileName = cleanRoot.split("/").pop() || "";
+            return Boolean(fileName) && fileName !== "index.html";
+        }
+
+        function getSectionMainPlace(route) {
+            return normalizeIndexPath(route.rootHref);
         }
 
         function syncHashOnly(hashStr) {
@@ -623,9 +635,11 @@
         }
 
         function getSectionStack(route) {
+            const mainPlace = getSectionMainPlace(route);
             if (!sectionStacks.has(route.rootHref)) {
                 const saved = sessionStorage.getItem(`frame_last_${route.rootHref}`);
-                const initial = saved ? [normalizeIndexPath(saved)] : [route.rootHref];
+                const normalizedSaved = saved ? normalizeIndexPath(saved) : mainPlace;
+                const initial = normalizedSaved === mainPlace ? [mainPlace] : [mainPlace, normalizedSaved];
                 sectionStacks.set(route.rootHref, initial);
             }
             return sectionStacks.get(route.rootHref);
@@ -634,7 +648,18 @@
         function recordSectionPlace(route, relPlace) {
             if (!route || !relPlace || /^https?:\/\//i.test(relPlace)) return;
             const normalized = normalizeIndexPath(relPlace);
+            const mainPlace = getSectionMainPlace(route);
             const stack = getSectionStack(route);
+
+            if (normalized === mainPlace) {
+                sectionStacks.set(route.rootHref, [mainPlace]);
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+                return;
+            }
+
+            if (stack[0] !== mainPlace) {
+                stack.unshift(mainPlace);
+            }
             if (stack[stack.length - 1] !== normalized) {
                 stack.push(normalized);
             }
@@ -642,14 +667,15 @@
         }
 
         function resetSectionStack(route) {
-            sectionStacks.set(route.rootHref, [route.rootHref]);
+            const mainPlace = getSectionMainPlace(route);
+            sectionStacks.set(route.rootHref, [mainPlace]);
             sessionStorage.removeItem(`frame_last_${route.rootHref}`);
         }
 
         function getSavedPlace(route) {
             if (!route || route.mode !== "frame") return route ? route.rootHref : null;
             const stack = getSectionStack(route);
-            return stack[stack.length - 1] || route.rootHref;
+            return stack[stack.length - 1] || getSectionMainPlace(route);
         }
 
         function popSectionBackTarget(currentPlace, route) {
@@ -657,26 +683,38 @@
             if (/^https?:\/\//i.test(route.rootHref)) return null;
 
             const normalizedCurrent = normalizeIndexPath(currentPlace || route.rootHref);
-            const normalizedRoot = normalizeIndexPath(route.rootHref);
-            const stack = getSectionStack(route);
+            const mainPlace = getSectionMainPlace(route);
 
+            // If already on the main page of this section (e.g. compendio/songbook.html), go straight to Home
+            if (normalizedCurrent === mainPlace) {
+                resetSectionStack(route);
+                return null;
+            }
+
+            const stack = getSectionStack(route);
             if (stack[stack.length - 1] === normalizedCurrent && stack.length > 1) {
                 stack.pop();
-                const prevPlace = stack[stack.length - 1] || normalizedRoot;
+                const prevPlace = stack[stack.length - 1] || mainPlace;
                 sessionStorage.setItem(`frame_last_${route.rootHref}`, prevPlace);
                 return prevPlace;
             }
 
+            if (isNonIndexMainRoute(route)) {
+                sectionStacks.set(route.rootHref, [mainPlace]);
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+                return mainPlace;
+            }
+
             const [currentFile, currentAnchor] = normalizedCurrent.split("#");
-            if (currentFile === normalizedRoot && currentAnchor) {
-                sessionStorage.setItem(`frame_last_${route.rootHref}`, normalizedRoot);
-                return normalizedRoot;
+            if (currentFile === mainPlace && currentAnchor) {
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+                return mainPlace;
             }
 
             const fileName = (currentFile || "").split("/").pop() || "";
             if (fileName && fileName !== "index.html") {
-                sessionStorage.setItem(`frame_last_${route.rootHref}`, normalizedRoot);
-                return normalizedRoot;
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+                return mainPlace;
             }
 
             return null;
@@ -685,11 +723,11 @@
         function hasPreviousStepInSection(currentPlace, route) {
             if (!route || /^https?:\/\//i.test(route.rootHref)) return false;
             const normalizedCurrent = normalizeIndexPath(currentPlace || route.rootHref);
-            const normalizedRoot = normalizeIndexPath(route.rootHref);
+            const mainPlace = getSectionMainPlace(route);
+            if (normalizedCurrent === mainPlace) return false;
             const stack = getSectionStack(route);
-            if (stack.length > 1 && !(stack.length === 1 && stack[0] === normalizedRoot)) return true;
-            if (normalizedCurrent !== normalizedRoot) return true;
-            return false;
+            if (stack.length > 1) return true;
+            return true;
         }
 
         function updateBackButtonLabel(route, currentPlace) {
@@ -808,7 +846,7 @@
                     return;
                 }
 
-                // Tapping the already-active frame tab resets that section back to its index.html
+                // Tapping the already-active frame tab resets that section back to its main page
                 if (activeState.route && activeState.route.rootHref === routeObj.rootHref && liveFrames.has(routeObj.rootHref)) {
                     const entry = liveFrames.get(routeObj.rootHref);
                     resetSectionStack(routeObj);
@@ -825,11 +863,13 @@
         }
 
         function syncNavActive(activeRootKey) {
+            const track = document.getElementById("bottom-nav-track");
             document.querySelectorAll(".bottom-nav-item").forEach((item) => {
                 const isActive = item.dataset.rootHref === activeRootKey;
                 item.classList.toggle("active", isActive);
-                if (isActive) {
-                    item.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                if (isActive && track) {
+                    const targetLeft = item.offsetLeft - (track.clientWidth - item.offsetWidth) / 2;
+                    track.scrollLeft = Math.max(0, targetLeft);
                 }
             });
         }
@@ -841,6 +881,7 @@
 
         function openHome() {
             activeState = { route: null, place: null };
+            setFrameMode(false);
             syncHashOnly("#home");
             syncNavActive("#home");
 
@@ -848,7 +889,6 @@
             liveFrames.forEach(({ slot }) => slot.classList.remove("active"));
             hideFetchedViewIfAny();
 
-            viewport.classList.add("switching");
             appBarTitle.textContent = "Studentato FSMI Portal";
             updateBackButtonLabel(null, null);
 
@@ -857,8 +897,7 @@
                 viewport.prepend(homeViewTemplate);
             }
 
-            window.scrollTo({ top: 0, behavior: "instant" });
-            requestAnimationFrame(() => viewport.classList.remove("switching"));
+            viewport.scrollTop = 0;
         }
 
         function readFrameRelativePlace(iframe) {
@@ -952,19 +991,19 @@
             homeViewTemplate.style.display = "none";
             liveFrames.forEach(({ slot }) => slot.classList.remove("active"));
 
-            viewport.classList.add("switching");
             appBarTitle.textContent = route.title;
             updateBackButtonLabel(route, currentPlace);
 
             if (route.mode === "frame") {
+                setFrameMode(true);
                 hideFetchedViewIfAny();
                 const activeSlot = getOrCreateFrame(route, currentPlace, Boolean(options.forceSrc));
                 framePoolContainer.classList.add("active");
                 activeSlot.classList.add("active");
-                requestAnimationFrame(() => viewport.classList.remove("switching"));
                 return;
             }
 
+            setFrameMode(false);
             framePoolContainer.classList.remove("active");
             hideFetchedViewIfAny();
 
@@ -998,8 +1037,7 @@
             }
 
             viewport.appendChild(mainContainer);
-            window.scrollTo({ top: 0, behavior: "instant" });
-            requestAnimationFrame(() => viewport.classList.remove("switching"));
+            viewport.scrollTop = 0;
         }
 
         function reexecuteScripts(container) {

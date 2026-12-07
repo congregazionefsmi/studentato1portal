@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Studentato 1 Portal</title>
+    <title>Studentato FSMI Portal</title>
 
     <meta name="theme-color" content="#4AAEE8">
     <meta name="mobile-web-app-capable" content="yes">
@@ -27,6 +27,8 @@
             --footer-text: #777777;
             --soft-tint: rgba(74, 174, 232, 0.14);
             --border-tint: rgba(22, 131, 198, 0.16);
+            --top-bar-height: calc(52px + env(safe-area-inset-top, 0px));
+            --bottom-bar-height: calc(70px + env(safe-area-inset-bottom, 0px));
         }
 
         * {
@@ -37,10 +39,8 @@
 
         html, body {
             width: 100%;
-            overflow-x: hidden;
-        }
-
-        body {
+            height: 100%;
+            overflow: hidden;
             margin: 0;
             background: var(--background-color);
             color: var(--text-color);
@@ -48,11 +48,6 @@
             font-size: 17px;
             line-height: 1.24;
             letter-spacing: .01em;
-            display: flex;
-            flex-direction: column;
-            min-height: 100dvh;
-            padding-top: calc(60px + env(safe-area-inset-top, 0px));
-            padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         }
 
         .top-app-bar {
@@ -62,11 +57,12 @@
             right: 0;
             z-index: 25;
             width: 100%;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            height: var(--top-bar-height);
+            background: #ffffff;
             border-bottom: 1px solid var(--border-tint);
-            padding: 10px clamp(16px, 4vw, 40px) calc(10px + env(safe-area-inset-top, 0px));
+            padding: env(safe-area-inset-top, 0px) clamp(16px, 4vw, 40px) 0;
+            display: flex;
+            align-items: center;
         }
 
         .top-app-bar-inner {
@@ -109,18 +105,20 @@
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--main-blue), var(--accent-blue));
+            background: #ffffff;
             color: #ffffff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             box-shadow: 0 2px 6px rgba(22, 131, 198, 0.25);
+            overflow: hidden;
             flex-shrink: 0;
         }
 
-        .app-bar-logo svg {
-            width: 16px;
-            height: 16px;
+        .app-bar-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             display: block;
         }
 
@@ -144,16 +142,19 @@
         }
 
         #portal-viewport {
+            position: fixed;
+            top: var(--top-bar-height);
+            bottom: var(--bottom-bar-height);
+            left: 0;
+            right: 0;
             width: 100%;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            transition: opacity 0.18s ease, transform 0.18s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
         }
 
-        #portal-viewport.switching {
-            opacity: 0;
-            transform: translateY(4px);
+        body.frame-mode #portal-viewport {
+            overflow: hidden;
         }
 
         main.home-view,
@@ -162,15 +163,15 @@
             max-width: 1280px;
             margin: 0 auto;
             padding: 24px clamp(16px, 4vw, 40px) 28px;
-            flex: 1;
         }
 
         .frame-view {
             width: 100%;
-            flex: 1;
+            height: 100%;
             display: none;
             flex-direction: column;
-            min-height: calc(100dvh - 142px);
+            margin: 0;
+            padding: 0;
         }
 
         .frame-view.active {
@@ -179,10 +180,11 @@
 
         .frame-slot {
             width: 100%;
-            flex: 1;
+            height: 100%;
             display: none;
             flex-direction: column;
-            min-height: calc(100dvh - 142px);
+            margin: 0;
+            padding: 0;
         }
 
         .frame-slot.active {
@@ -191,10 +193,13 @@
 
         .frame-slot iframe {
             width: 100%;
+            height: 100%;
             flex: 1;
             border: none;
+            margin: 0;
+            padding: 0;
             background: #ffffff;
-            min-height: calc(100dvh - 142px);
+            display: block;
         }
 
         .home-hero {
@@ -251,17 +256,7 @@
             text-align: center;
             text-decoration: none;
             box-shadow: 0 5px 14px rgba(0, 0, 0, .08);
-            transition: transform .22s ease, box-shadow .22s ease;
             cursor: pointer;
-        }
-
-        .app-grid a:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
-        }
-
-        .app-grid a:active {
-            transform: scale(0.98);
         }
 
         .app-grid span.emoji {
@@ -303,11 +298,12 @@
             right: 0;
             z-index: 25;
             width: 100%;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            height: var(--bottom-bar-height);
+            background: #ffffff;
             border-top: 1px solid var(--border-tint);
-            padding: 7px clamp(12px, 4vw, 40px) calc(7px + env(safe-area-inset-bottom, 0px));
+            padding: 6px clamp(12px, 4vw, 40px) calc(6px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            align-items: center;
         }
 
         /* Single unlimited horizontal row; 5 buttons fit at once on mobile */
@@ -323,8 +319,6 @@
             gap: 6px;
             overflow-x: auto;
             overflow-y: hidden;
-            scroll-snap-type: x proximity;
-            scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
         }
@@ -334,7 +328,6 @@
         }
 
         .bottom-nav-item {
-            scroll-snap-align: start;
             flex: 0 0 calc((100% - 24px) / 5);
             min-width: 0;
             display: flex;
@@ -349,10 +342,8 @@
             font-size: 0.7rem;
             line-height: 1.1;
             gap: 3px;
-            transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
         }
 
-        .bottom-nav-item:hover,
         .bottom-nav-item.active {
             color: var(--accent-blue);
             background: var(--soft-tint);
@@ -361,10 +352,6 @@
         .bottom-nav-item.active .nav-label {
             font-weight: bold;
             color: var(--accent-blue);
-        }
-
-        .bottom-nav-item:active {
-            transform: scale(0.96);
         }
 
         .bottom-nav-item span.nav-emoji {
@@ -458,13 +445,9 @@
             <div class="app-bar-brand">
                 <button type="button" class="app-bar-back" id="app-bar-back" aria-label="Indietro">← Home</button>
                 <span class="app-bar-logo" id="app-bar-logo" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3v18"/>
-                        <path d="M7.5 8.5h9"/>
-                        <path d="M5 20a7 7 0 0 1 14 0"/>
-                    </svg>
+                    <img src="icons/app-icon-192.png" alt="Studentato 1 Portal">
                 </span>
-                <span class="app-bar-title" id="app-bar-title">Studentato 1 Portal</span>
+                <span class="app-bar-title" id="app-bar-title">Studentato FSMI Portal</span>
             </div>
             <span class="app-bar-meta" id="live-date-pill">Porto Fiumicino · 2026</span>
         </div>
@@ -473,7 +456,7 @@
     <div id="portal-viewport">
         <main class="home-view" id="home-view">
             <section class="home-hero">
-                <h1>Studentato 1 Portal</h1>
+                <h1>Studentato FSMI Portal</h1>
                 <p class="hero-subtitle">Congregazione dei Figli di Santa Maria Immacolata</p>
                 <p class="subtitle">
                     <span>Porto Fiumicino</span>
@@ -486,6 +469,12 @@
                     <span class="emoji">🙏</span>
                     <h3>Compendio</h3>
                     <p>Prayer &amp; Songbook</p>
+                </a>
+
+                <a href="compendio/songbook.html" data-mode="frame">
+                    <span class="emoji">🎵</span>
+                    <h3>Songbook</h3>
+                    <p>Canti &amp; Spartiti</p>
                 </a>
 
                 <a href="https://congregazionefsmi.github.io/orario" data-mode="frame">
@@ -506,28 +495,34 @@
                     <p>Province website</p>
                 </a>
 
-                <a href="costituzioni.html" data-mode="fetch">
+                <a href="compendio/costituzioni.html" data-mode="frame">
                     <span class="emoji">📜</span>
                     <h3>Costituzioni</h3>
                     <p>Regola di Vita</p>
                 </a>
 
-                <a href="direttorio.html" data-mode="fetch">
+                <a href="compendio/direttorio.html" data-mode="frame">
                     <span class="emoji">📘</span>
                     <h3>Direttorio</h3>
                     <p>Direttorio FSMI</p>
                 </a>
 
-                <a href="religiosi.html" data-mode="fetch">
+                <a href="compendio/religiosi.html" data-mode="frame">
                     <span class="emoji">👥</span>
                     <h3>I Religiosi</h3>
                     <p>Elenco Fratelli</p>
                 </a>
 
-                <a href="about.html" data-mode="fetch">
+                <a href="compendio/about.html" data-mode="frame">
                     <span class="emoji">ℹ️</span>
                     <h3>About</h3>
                     <p>Informazioni App</p>
+                </a>
+
+                <a href="compendio/archivio.html" data-mode="frame">
+                    <span class="emoji">🗂️</span>
+                    <h3>Archivio</h3>
+                    <p>Risorse &amp; Note</p>
                 </a>
 
                 <a href="https://congregazionefsmi.github.io/dirittocanonico/" data-mode="frame" class="wide-card">
@@ -567,6 +562,10 @@
 
         let activeState = { route: null, place: null };
         let historyGuardReady = false;
+
+        function setFrameMode(enabled) {
+            document.body.classList.toggle("frame-mode", Boolean(enabled));
+        }
 
         function getPortalBaseUrl() {
             const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
@@ -827,11 +826,13 @@
         }
 
         function syncNavActive(activeRootKey) {
+            const track = document.getElementById("bottom-nav-track");
             document.querySelectorAll(".bottom-nav-item").forEach((item) => {
                 const isActive = item.dataset.rootHref === activeRootKey;
                 item.classList.toggle("active", isActive);
-                if (isActive) {
-                    item.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                if (isActive && track) {
+                    const targetLeft = item.offsetLeft - (track.clientWidth - item.offsetWidth) / 2;
+                    track.scrollLeft = Math.max(0, targetLeft);
                 }
             });
         }
@@ -843,6 +844,7 @@
 
         function openHome() {
             activeState = { route: null, place: null };
+            setFrameMode(false);
             syncHashOnly("#home");
             syncNavActive("#home");
 
@@ -850,8 +852,7 @@
             liveFrames.forEach(({ slot }) => slot.classList.remove("active"));
             hideFetchedViewIfAny();
 
-            viewport.classList.add("switching");
-            appBarTitle.textContent = "Studentato 1 Portal";
+            appBarTitle.textContent = "Studentato FSMI Portal";
             updateBackButtonLabel(null, null);
 
             homeViewTemplate.style.display = "";
@@ -859,8 +860,7 @@
                 viewport.prepend(homeViewTemplate);
             }
 
-            window.scrollTo({ top: 0, behavior: "instant" });
-            requestAnimationFrame(() => viewport.classList.remove("switching"));
+            viewport.scrollTop = 0;
         }
 
         function readFrameRelativePlace(iframe) {
@@ -954,19 +954,19 @@
             homeViewTemplate.style.display = "none";
             liveFrames.forEach(({ slot }) => slot.classList.remove("active"));
 
-            viewport.classList.add("switching");
             appBarTitle.textContent = route.title;
             updateBackButtonLabel(route, currentPlace);
 
             if (route.mode === "frame") {
+                setFrameMode(true);
                 hideFetchedViewIfAny();
                 const activeSlot = getOrCreateFrame(route, currentPlace, Boolean(options.forceSrc));
                 framePoolContainer.classList.add("active");
                 activeSlot.classList.add("active");
-                requestAnimationFrame(() => viewport.classList.remove("switching"));
                 return;
             }
 
+            setFrameMode(false);
             framePoolContainer.classList.remove("active");
             hideFetchedViewIfAny();
 
@@ -1000,8 +1000,7 @@
             }
 
             viewport.appendChild(mainContainer);
-            window.scrollTo({ top: 0, behavior: "instant" });
-            requestAnimationFrame(() => viewport.classList.remove("switching"));
+            viewport.scrollTop = 0;
         }
 
         function reexecuteScripts(container) {

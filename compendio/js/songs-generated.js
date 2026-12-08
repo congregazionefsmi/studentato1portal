@@ -12,8 +12,8 @@ const songCategories = [
                           "type":  "html"
                       },
                       {
-                          "title":  "2. Alzati E Risplendi (Ddml-Edc)",
-                          "file":  "songbook/01 Ingresso/2. Alzati E Risplendi (Ddml-Edc).htm",
+                          "title":  "2. ALZATI E RISPLENDI (DDML-EDC)",
+                          "file":  "songbook/01 Ingresso/2. ALZATI E RISPLENDI (DDML-EDC).htm",
                           "type":  "html"
                       },
                       {
@@ -96,8 +96,8 @@ const songCategories = [
                           "type":  "html"
                       },
                       {
-                          "title":  "IV. Lord Have Mercy (Acts And Potencies)",
-                          "file":  "songbook/02 Kyrie/IV. Lord Have Mercy (Acts And Potencies).htm",
+                          "title":  "IV. LORD HAVE MERCY (ACTS AND POTENCIES)",
+                          "file":  "songbook/02 Kyrie/IV. LORD HAVE MERCY (ACTS AND POTENCIES).htm",
                           "type":  "html"
                       }
                   ],
@@ -125,14 +125,19 @@ const songCategories = [
                           "type":  "html"
                       },
                       {
-                          "title":  "VIII. GLORIA (Buttazzo)",
-                          "file":  "songbook/03 Gloria/VIII. GLORIA (Buttazzo).htm",
+                          "title":  "VIII. Gloria (Buttazzo)",
+                          "file":  "songbook/03 Gloria/VIII. Gloria (Buttazzo).htm",
                           "type":  "html"
                       },
                       {
                           "title":  "IX. GLORIA A DIO (G. SERAPIGLIA)",
                           "file":  "songbook/03 Gloria/IX. GLORIA A DIO (G. SERAPIGLIA).htm",
                           "type":  "html"
+                      },
+                      {
+                          "title":  "Gloria nell\u0027alto dei Cieli",
+                          "file":  "songbook/03 Gloria/Gloria nell\u0027alto dei Cieli.pdf",
+                          "type":  "pdf"
                       }
                   ],
         "songbooks":  [
@@ -169,18 +174,18 @@ const songCategories = [
                           "type":  "html"
                       },
                       {
-                          "title":  "XV. Alleluia, La Nostra Festa",
-                          "file":  "songbook/04 Alleluia/XV. Alleluia, La Nostra Festa.htm",
+                          "title":  "XV. ALLELUIA, LA NOSTRA FESTA",
+                          "file":  "songbook/04 Alleluia/XV. ALLELUIA, LA NOSTRA FESTA.htm",
                           "type":  "html"
                       },
                       {
-                          "title":  "XVI. Alleluia (J. Nez Marcelo)",
-                          "file":  "songbook/04 Alleluia/XVI. Alleluia (J. Nez Marcelo).htm",
+                          "title":  "XVI. ALLELUIA (J. NEZ MARCELO)",
+                          "file":  "songbook/04 Alleluia/XVI. ALLELUIA (J. NEZ MARCELO).htm",
                           "type":  "html"
                       },
                       {
-                          "title":  "XVII. Alleluia, Oggi È Nato Il Salvatore (Natale)",
-                          "file":  "songbook/04 Alleluia/XVII. Alleluia, Oggi È Nato Il Salvatore (Natale).htm",
+                          "title":  "XVII. ALLELUIA, OGGI È NATO IL SALVATORE (NATALE)",
+                          "file":  "songbook/04 Alleluia/XVII. ALLELUIA, OGGI È NATO IL SALVATORE (NATALE).htm",
                           "type":  "html"
                       },
                       {
@@ -189,8 +194,8 @@ const songCategories = [
                           "type":  "html"
                       },
                       {
-                          "title":  "XIX. Lode A Te O Cristo (Quaresima)",
-                          "file":  "songbook/04 Alleluia/XIX. Lode A Te O Cristo (Quaresima).htm",
+                          "title":  "XIX. LODE A TE O CRISTO (QUARESIMA)",
+                          "file":  "songbook/04 Alleluia/XIX. LODE A TE O CRISTO (QUARESIMA).htm",
                           "type":  "html"
                       },
                       {
@@ -932,6 +937,21 @@ const songCategories = [
                       {
                           "title":  "132. VIENI GESÙ, MARANATHÀ",
                           "file":  "songbook/13 Avvento/132. VIENI GESÙ, MARANATHÀ.htm",
+                          "type":  "html"
+                      },
+                      {
+                          "title":  "MARANATHA VIENI SIGNOR",
+                          "file":  "songbook/13 Avvento/MARANATHA VIENI SIGNOR.htm",
+                          "type":  "html"
+                      },
+                      {
+                          "title":  "VIENI DIVIN MESSIA",
+                          "file":  "songbook/13 Avvento/VIENI DIVIN MESSIA.htm",
+                          "type":  "html"
+                      },
+                      {
+                          "title":  "VIENI VIENI EMMANUEL",
+                          "file":  "songbook/13 Avvento/VIENI VIENI EMMANUEL.htm",
                           "type":  "html"
                       }
                   ],

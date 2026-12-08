@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruota della Fortuna di Natale — Studentato 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Full-viewport locked stage layout with zero page scrollbars */
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #051611;
+            color: #fefce8;
+        }
+
+        .font-festive {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Rich Emerald & Burgundy Christmas Velvet Background */
+        .christmas-stage-bg {
+            background:
+                radial-gradient(circle at 50% 45%, rgba(16, 86, 62, 0.55) 0%, rgba(7, 36, 27, 0.92) 55%, rgba(28, 7, 14, 0.98) 100%),
+                #061c15;
+        }
+
+        /* Custom sleek scrollbar inside the textarea and extracted chips strip */
+        textarea::-webkit-scrollbar,
+        #extractedChips::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        textarea::-webkit-scrollbar-track,
+        #extractedChips::-webkit-scrollbar-track {
+            background: rgba(6, 24, 18, 0.6);
+            border-radius: 9999px;
+        }
+        textarea::-webkit-scrollbar-thumb,
+        #extractedChips::-webkit-scrollbar-thumb {
+            background: rgba(217, 119, 6, 0.55);
+            border-radius: 9999px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover,
+        #extractedChips::-webkit-scrollbar-thumb:hover {
+            background: rgba(251, 191, 36, 0.85);
+        }
+
+        /* Wheel ambient golden-emerald glow */
+        .wheel-glow {
+            filter: drop-shadow(0 0 38px rgba(251, 191, 36, 0.25)) drop-shadow(0 18px 32px rgba(0, 0, 0, 0.78));
+        }
+
+        /* Center Spin Button Pulse */
+        @keyframes pulse-ring {
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.75; }
+            70% { transform: translate(-50%, -50%) scale(1.26); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1.26); opacity: 0; }
+        }
+        .spin-pulse::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            border: 3px solid #fbbf24;
+            animation: pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+            pointer-events: none;
+        }
+
+        /* Twinkling Christmas String Lights */
+        @keyframes twinkle-gold {
+            0%, 100% { opacity: 0.35; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        @keyframes twinkle-red {
+            0%, 100% { opacity: 1; transform: scale(1.15); }
+            50% { opacity: 0.35; transform: scale(0.9); }
+        }
+        .bulb-gold { animation: twinkle-gold 2.4s ease-in-out infinite; }
+        .bulb-red { animation: twinkle-red 2.4s ease-in-out infinite; }
+
+        /* Festive Gold Foil Prize Banner */
+        .prize-banner {
+            background: linear-gradient(135deg, rgba(69, 10, 22, 0.92) 0%, rgba(11, 44, 34, 0.95) 50%, rgba(69, 10, 22, 0.92) 100%);
+            box-shadow: 0 10px 28px -5px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(253, 224, 71, 0.25);
+        }
+
+        /* Modal pop-in animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen overflow-hidden flex flex-row select-none">
+
+    <!-- Ambient Falling Snow & Confetti Overlay Canvas (Non-blocking) -->
+    <canvas id="fxCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- LEFT / MAIN STAGE (~70% width, full 100vh height, zero scroll) -->
+    <main class="w-[68%] lg:w-[70%] xl:w-[72%] h-full flex flex-col justify-between relative christmas-stage-bg px-4 py-3 lg:px-6 lg:py-4 overflow-hidden">
+
+        <!-- Decorative Subtle String Lights Strip at Very Top -->
+        <div class="absolute top-0 left-0 right-0 flex justify-around items-center pointer-events-none px-6 opacity-85" aria-hidden="true">
+            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] bulb-gold"></span>
+            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] bulb-red"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] bulb-gold"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] bulb-red"></span>
+            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] bulb-gold"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] bulb-red"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] bulb-gold"></span>
+            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] bulb-red"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] bulb-gold"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] bulb-red"></span>
+        </div>
+
+        <!-- COMPACT FESTIVE HEADER -->
+        <header class="flex items-center justify-between gap-3 z-10 shrink-0 pt-1">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Ornament Wreath Emblem -->
+                <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-rose-700 via-red-800 to-amber-700 border border-amber-400/50 flex items-center justify-center shadow-lg shadow-amber-500/15 shrink-0">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-festive text-base sm:text-lg lg:text-xl xl:text-2xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 truncate drop-shadow">
+                        Ruota della Fortuna di Natale — Studentato 1
+                    </h1>
+                    <p class="text-[11px] text-emerald-200/75 font-medium truncate">
+                        Edizione Speciale delle Feste • Premi Spazio o clicca sul centro per girare
+                    </p>
+                </div>
+            </div>
+
+            <!-- Audio Toggle Button -->
+            <button id="soundToggleBtn" type="button" onclick="toggleSound()" title="Attiva / Disattiva Suoni Natalizi" class="pointer-events-auto shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-500/30 text-amber-200 text-xs font-semibold transition cursor-pointer shadow">
+                <svg id="soundOnIcon" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <svg id="soundOffIcon" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+                <span id="soundLabel" class="hidden sm:inline">Audio ON</span>
+            </button>
+        </header>
+
+        <!-- CENTER STAGE: Maximum-Size Responsive Wheel Container -->
+        <div id="wheelStage" class="flex-1 flex items-center justify-center relative my-1 min-h-0 w-full overflow-hidden">
+            <div id="wheelWrapper" class="relative flex items-center justify-center wheel-glow">
+                <canvas id="wheelCanvas" class="pointer-events-auto block rounded-full cursor-pointer" onclick="triggerSpin()"></canvas>
+
+                <!-- Center Festive SPIN Hub Button -->
+                <button id="centerSpinBtn" type="button" onclick="triggerSpin()" class="spin-pulse pointer-events-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full bg-gradient-to-b from-rose-700 via-red-900 to-rose-950 border-4 border-amber-300 shadow-[0_0_28px_rgba(251,191,36,0.65)] flex flex-col items-center justify-center text-white font-black tracking-wider hover:scale-105 active:scale-95 transition-transform cursor-pointer z-20 group">
+                    <span class="font-festive text-xs sm:text-sm lg:text-base text-amber-200 group-hover:text-white drop-shadow">GIRA!</span>
+                    <span class="text-[8px] lg:text-[9px] text-amber-300/80 font-bold uppercase tracking-widest">Natale</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTTOM OF WHEEL STAGE: Editable Prize Bar -->
+        <footer class="shrink-0 z-10 w-full max-w-4xl mx-auto">
+            <div class="prize-banner rounded-2xl border border-amber-400/45 px-3 py-2 lg:px-4 lg:py-2.5 flex items-center gap-3 transition-all focus-within:border-amber-300 focus-within:ring-2 focus-within:ring-amber-400/30">
+                <div class="shrink-0 flex items-center gap-2 bg-amber-400/15 border border-amber-400/40 text-amber-300 px-3 py-1.5 rounded-xl">
+                    <!-- Gift Icon -->
+                    <svg class="w-4 h-4 lg:w-5 lg:h-5 shrink-0 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
+                    </svg>
+                    <span class="text-[11px] lg:text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">PREMIO IN PALIO:</span>
+                </div>
+
+                <div class="flex-1 relative flex items-center min-w-0">
+                    <input
+                        id="prizeInput"
+                        type="text"
+                        value="Panettone Artigianale + Spumante"
+                        placeholder="Scrivi qui il premio del round..."
+                        aria-label="Premio in palio modificabile"
+                        class="w-full bg-transparent text-left text-sm sm:text-base lg:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-300 placeholder-amber-200/40 focus:outline-none tracking-tight pr-7"
+                    />
+                    <svg class="w-4 h-4 text-amber-300/70 absolute right-1.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                    </svg>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- RIGHT SIDEBAR (~30% width, fixed 100vh, ONLY single multi-line textarea) -->
+    <aside class="w-[32%] lg:w-[30%] xl:w-[28%] h-full shrink-0 bg-gradient-to-b from-[#170910] via-[#0b1f19] to-[#12070d] border-l border-amber-500/30 flex flex-col justify-between p-3.5 lg:p-4 z-20 shadow-2xl overflow-hidden">
+
+        <!-- Top Sidebar Header & Micro-Controls -->
+        <div class="shrink-0 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm lg:text-base font-extrabold text-amber-200 tracking-tight flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block shadow-[0_0_8px_#34d399]"></span>
+                    <span>Sulla ruota: <span id="participantCount" class="text-amber-400">12 / 12</span></span>
+                </h2>
+
+                <!-- Subtle Quick Remove Last Winner Badge (visible if modal closed without removing) -->
+                <button id="sidebarRemoveLastBtn" type="button" onclick="removeLastWinnerFromWheel()" class="pointer-events-auto hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-900/85 hover:bg-rose-700 border border-rose-500/50 text-[11px] font-bold text-rose-100 transition cursor-pointer truncate max-w-[175px]" title="Escludi l'ultimo vincitore dalla ruota (resta nella lista)">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <span class="truncate">Escludi: <strong id="sidebarLastWinnerName"></strong></span>
+                </button>
+            </div>
+
+            <!-- Micro-controls: Mescola & Ricomincia Giro Completo -->
+            <div class="flex items-center justify-between gap-1.5">
+                <button type="button" onclick="shuffleLines()" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-500/25 text-amber-100 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0" title="Mescola casualmente le righe">
+                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>Mescola</span>
+                </button>
+
+                <button id="restartRoundBtn" type="button" onclick="restartFullRound()" disabled class="pointer-events-auto px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/30 to-yellow-500/25 hover:from-amber-500/45 hover:to-yellow-500/35 disabled:opacity-40 disabled:pointer-events-none border border-amber-300/60 text-amber-100 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer truncate shadow" title="Rimetti tutti i nomi della lista sulla ruota">
+                    <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span class="truncate">Ricomincia Giro Completo</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- EXCLUSIVELY ONE MULTI-LINE TEXTAREA (Master List stays intact!) -->
+        <div class="flex-1 my-2 min-h-0 flex flex-col">
+            <textarea
+                id="entriesTextarea"
+                oninput="syncItemsFromTextarea()"
+                spellcheck="false"
+                placeholder="Inserisci un nome o elemento per riga..."
+                aria-label="Elenco partecipanti per riga"
+                class="w-full h-full bg-[#061510]/95 border border-amber-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 rounded-2xl p-3.5 text-sm lg:text-[15px] text-amber-50 font-medium leading-relaxed placeholder-emerald-200/35 focus:outline-none resize-none shadow-inner"
+            >Giulia Rossi — Stanza 102
+Marco Bianchi — Stanza 105
+Sofia Conti — Stanza 201
+Alessandro Greco — Stanza 204
+Chiara Romano — Stanza 108
+Lorenzo Esposito — Stanza 302
+Elena Moretti — Stanza 207
+Matteo Ricci — Stanza 110
+Aurora Lombardi — Stanza 305
+Davide Marino — Stanza 212
+Francesca Gallo — Stanza 104
+Gabriele Fontana — Stanza 309</textarea>
+        </div>
+
+        <!-- Excluded From Wheel Chips (Names stay in the textarea above; click chip to restore individually or click Ricomincia Giro Completo) -->
+        <div id="extractedSection" class="hidden shrink-0 mb-2 bg-rose-950/50 border border-rose-500/35 rounded-xl p-2">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-rose-200/90 mb-1.5 px-0.5">
+                <span>Già estratti (<span id="extractedCount">0</span>) — restano in lista</span>
+                <button type="button" onclick="restartFullRound()" class="pointer-events-auto text-amber-300 hover:text-amber-200 underline cursor-pointer shrink-0">Ricomincia Giro Completo</button>
+            </div>
+            <div id="extractedChips" class="flex flex-wrap gap-1 max-h-16 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Bottom Sidebar Controls: Auto-Remove Toggle & Main Spin CTA -->
+        <div class="shrink-0 space-y-2 pt-0.5">
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-950/75 border border-amber-500/20 hover:border-amber-400/40 cursor-pointer transition">
+                <span class="text-xs font-semibold text-amber-100/90">Escludi dalla ruota dopo il giro</span>
+                <input id="autoRemoveToggle" type="checkbox" class="pointer-events-auto w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+            </label>
+
+            <button type="button" onclick="triggerSpin()" class="pointer-events-auto w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 hover:from-rose-600 hover:to-amber-500 active:scale-[0.99] text-white font-festive font-black text-sm lg:text-base tracking-wider uppercase border border-amber-300/50 shadow-lg shadow-rose-900/50 transition cursor-pointer flex items-center justify-center gap-2">
+                <svg class="w-5 h-5 text-amber-200" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                <span>Gira la Ruota</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- CELEBRATORY CHRISTMAS WINNER MODAL -->
+    <div id="winnerModal" class="pointer-events-auto fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="modal-animate pointer-events-auto relative w-full max-w-md bg-gradient-to-b from-[#2b0912] via-[#12261e] to-[#0a1914] border-2 border-amber-400/75 rounded-3xl p-6 sm:p-7 text-center shadow-[0_0_70px_rgba(251,191,36,0.35)]">
+
+            <!-- Festive Star / Ornament Badge -->
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-rose-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/60">
+                <svg class="w-9 h-9 text-red-950" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                </svg>
+            </div>
+
+            <p class="font-festive text-xs sm:text-sm font-extrabold uppercase tracking-[0.22em] text-amber-300">
+                🎉 Complimenti! 🎉
+            </p>
+
+            <!-- Winning Name -->
+            <h3 id="modalWinnerName" class="text-2xl sm:text-3xl font-black text-white tracking-tight break-words my-2.5 drop-shadow">
+                Giulia Rossi — Stanza 102
+            </h3>
+
+            <!-- Current Round Prize Box -->
+            <div class="mt-3 mb-6 bg-black/45 border border-amber-400/35 rounded-2xl p-3.5">
+                <span class="block text-[10px] font-bold uppercase tracking-widest text-amber-200/70 mb-1">Premio Vinto</span>
+                <p id="modalPrizeDisplay" class="text-sm sm:text-base font-extrabold text-amber-300 break-words">
+                    Panettone Artigianale + Spumante
+                </p>
+            </div>
+
+            <!-- Post-Round Actions -->
+            <div class="space-y-2.5">
+                <button id="modalRemoveBtn" type="button" onclick="removeWinnerAndContinue()" class="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-700 to-red-600 hover:from-rose-600 hover:to-red-500 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base border border-rose-300/30 shadow-lg shadow-rose-900/50 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12h-6"/>
+                    </svg>
+                    <span id="modalRemoveBtnLabel">Rimuovi dalla ruota e Continua</span>
+                </button>
+
+                <button type="button" onclick="keepWinnerAndContinue()" class="pointer-events-auto w-full py-3 px-5 rounded-2xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-500/30 text-amber-100 font-bold text-sm transition cursor-pointer">
+                    Mantieni sulla ruota e Continua
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * FESTIVE CHRISTMAS WHEEL PALETTE
+         * Alternating crimson red, pine green, royal gold, midnight teal, cranberry, warm ivory
+         */
+        const CHRISTMAS_PALETTE = [
+            { bg: '#b91c1c', text: '#fefce8' }, // Crimson Red
+            { bg: '#065f46', text: '#fefce8' }, // Pine Green
+            { bg: '#d97706', text: '#1c0a00' }, // Royal Gold
+            { bg: '#115e59', text: '#fefce8' }, // Midnight Teal
+            { bg: '#881337', text: '#fefce8' }, // Cranberry Burgundy
+            { bg: '#fef3c7', text: '#450a0a' }  // Warm Ivory
+        ];
+
+        // Single non-duplicated state declarations
+        let currentAngle = 0;
+        let angularVelocity = 0;
+        let isSpinning = false;
+        let lastTickSlice = -1;
+        let flapperDeflection = 0;
+        let soundEnabled = true;
+
+        // DOM Elements
+        const wheelStage = document.getElementById('wheelStage');
+        const wheelCanvas = document.getElementById('wheelCanvas');
+        const ctx = wheelCanvas.getContext('2d');
+        const entriesTextarea = document.getElementById('entriesTextarea');
+        const participantCountEl = document.getElementById('participantCount');
+        const winnerModal = document.getElementById('winnerModal');
+        const modalRemoveBtn = document.getElementById('modalRemoveBtn');
+        const modalRemoveBtnLabel = document.getElementById('modalRemoveBtnLabel');
+        const sidebarRemoveLastBtn = document.getElementById('sidebarRemoveLastBtn');
+        const sidebarLastWinnerNameEl = document.getElementById('sidebarLastWinnerName');
+        const restartRoundBtn = document.getElementById('restartRoundBtn');
+        const extractedSection = document.getElementById('extractedSection');
+        const extractedChips = document.getElementById('extractedChips');
+        const extractedCountEl = document.getElementById('extractedCount');
+
+        // Master list & round-exclusion state:
+        // - masterEntries: { index, text } items parsed from non-empty lines in #entriesTextarea
+        // - excludedIndices: Set of master indices excluded from active wheel slices for the current round
+        // - activeEntries: masterEntries.filter(e => !excludedIndices.has(e.index))
+        let masterEntries = [];
+        let excludedIndices = new Set();
+        let activeEntries = [];
+        let prevTextareaValue = null;
+        let lastWinnerMasterIndex = null;
+        let lastWinnerText = null;
+
+        /**
+         * WEB AUDIO API: CHRISTMAS SLEIGH BELLS & CHIME FANFARE (Safe fallback if blocked/unavailable)
+         */
+        let audioCtx = null;
+
+        function ensureAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) audioCtx = new AudioCtx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (e) {
+                audioCtx = null;
+            }
+        }
+
+        function playSleighTick() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const shimmer = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+
+                shimmer.type = 'sine';
+                shimmer.frequency.setValueAtTime(2637, now);
+                shimmer.frequency.exponentialRampToValueAtTime(1760, now + 0.045);
+
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                osc.connect(gain);
+                shimmer.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                shimmer.start(now);
+                osc.stop(now + 0.055);
+                shimmer.stop(now + 0.055);
+            } catch (e) {}
+        }
+
+        function playChristmasFanfare() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+
+                const melody = [
+                    { freq: 659.25, time: 0.00, dur: 0.14 },
+                    { freq: 659.25, time: 0.14, dur: 0.14 },
+                    { freq: 659.25, time: 0.28, dur: 0.24 },
+                    { freq: 783.99, time: 0.52, dur: 0.18 },
+                    { freq: 523.25, time: 0.70, dur: 0.18 },
+                    { freq: 587.33, time: 0.88, dur: 0.18 },
+                    { freq: 659.25, time: 1.06, dur: 0.55 }
+                ];
+
+                melody.forEach(note => {
+                    const start = audioCtx.currentTime + note.time;
+                    const osc = audioCtx.createOscillator();
+                    const bellOver = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(note.freq, start);
+
+                    bellOver.type = 'triangle';
+                    bellOver.frequency.setValueAtTime(note.freq * 2, start);
+
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.linearRampToValueAtTime(0.22, start + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + note.dur);
+
+                    osc.connect(gain);
+                    bellOver.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(start);
+                    bellOver.start(start);
+                    osc.stop(start + note.dur + 0.05);
+                    bellOver.stop(start + note.dur + 0.05);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+            document.getElementById('soundLabel').textContent = soundEnabled ? 'Audio ON' : 'Muto';
+            if (soundEnabled) {
+                ensureAudio();
+                playSleighTick();
+            }
+        }
+
+        /**
+         * Reconciles `excludedIndices` across edits and duplicate names when the raw textarea
+         * string changes, returning a new Set of valid master indices in `nextMaster`.
+         */
+        function reconcileExclusions(prevMaster, nextMaster, prevExcluded) {
+            const nextExcluded = new Set();
+            if (!prevExcluded || prevExcluded.size === 0 || nextMaster.length === 0) {
+                return nextExcluded;
+            }
+
+            const queuesByText = new Map();
+            prevMaster.forEach(entry => {
+                if (!queuesByText.has(entry.text)) {
+                    queuesByText.set(entry.text, []);
+                }
+                queuesByText.get(entry.text).push({
+                    index: entry.index,
+                    excluded: prevExcluded.has(entry.index)
+                });
+            });
+
+            nextMaster.forEach(entry => {
+                const queue = queuesByText.get(entry.text);
+                if (queue && queue.length > 0) {
+                    const matched = queue.shift();
+                    if (matched.excluded && entry.index < nextMaster.length) {
+                        nextExcluded.add(entry.index);
+                    }
+                }
+            });
+
+            return nextExcluded;
+        }
+
+        /**
+         * Recomputes `activeEntries`, updates `participantCount` and `updateRoundTrackingUI()`,
+         * and immediately redraws the wheel without touching `#entriesTextarea`.
+         */
+        function applyWheelExclusions() {
+            activeEntries = masterEntries.filter(entry => !excludedIndices.has(entry.index));
+
+            if (lastWinnerMasterIndex !== null) {
+                if (lastWinnerMasterIndex < 0 || lastWinnerMasterIndex >= masterEntries.length) {
+                    const fallback = lastWinnerText
+                        ? masterEntries.find(e => e.text === lastWinnerText)
+                        : null;
+                    if (fallback) {
+                        lastWinnerMasterIndex = fallback.index;
+                    } else {
+                        lastWinnerMasterIndex = null;
+                        lastWinnerText = null;
+                        hideSidebarRemoveBtn();
+                    }
+                } else {
+                    const matched = masterEntries[lastWinnerMasterIndex];
+                    if (matched && matched.text) {
+                        lastWinnerText = matched.text;
+                        if (!sidebarRemoveLastBtn.classList.contains('hidden')) {
+                            sidebarLastWinnerNameEl.textContent = lastWinnerText;
+                        }
+                    } else {
+                        lastWinnerMasterIndex = null;
+                        lastWinnerText = null;
+                        hideSidebarRemoveBtn();
+                    }
+                }
+            }
+
+            participantCountEl.textContent = `${activeEntries.length} / ${masterEntries.length}`;
+            updateRoundTrackingUI();
+            drawWheel();
+        }
+
+        /**
+         * Parses `#entriesTextarea` into `masterEntries` ({ index, text }) and only re-maps
+         * `excludedIndices` when `prevTextareaValue !== entriesTextarea.value`.
+         */
+        function syncItemsFromTextarea() {
+            try {
+                const currentTextareaValue = entriesTextarea.value;
+                const rawLines = currentTextareaValue.split('\n');
+                const nextMaster = [];
+
+                rawLines.forEach(line => {
+                    const trimmed = line.trim();
+                    if (trimmed.length > 0) {
+                        nextMaster.push({
+                            index: nextMaster.length,
+                            text: trimmed
+                        });
+                    }
+                });
+
+                if (prevTextareaValue === null) {
+                    excludedIndices = new Set();
+                } else if (prevTextareaValue !== currentTextareaValue) {
+                    excludedIndices = reconcileExclusions(masterEntries, nextMaster, excludedIndices);
+                }
+
+                prevTextareaValue = currentTextareaValue;
+                masterEntries = nextMaster;
+                applyWheelExclusions();
+            } catch (e) {
+                console.error('Error syncing textarea items:', e);
+            }
+        }
+
+        function shuffleLines() {
+            if (isSpinning || masterEntries.length < 2) return;
+            try {
+                const lines = masterEntries.map(e => e.text);
+                for (let i = lines.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [lines[i], lines[j]] = [lines[j], lines[i]];
+                }
+                const nextValue = lines.join('\n');
+                const nextMaster = lines.map((text, idx) => ({ index: idx, text }));
+                excludedIndices = reconcileExclusions(masterEntries, nextMaster, excludedIndices);
+                masterEntries = nextMaster;
+                prevTextareaValue = nextValue;
+                entriesTextarea.value = nextValue;
+                lastWinnerMasterIndex = null;
+                lastWinnerText = null;
+                hideSidebarRemoveBtn();
+                applyWheelExclusions();
+            } catch (e) {
+                console.error('Error shuffling lines:', e);
+            }
+        }
+
+        /**
+         * Excludes `masterIdx` from the wheel immediately while leaving the name in `#entriesTextarea`.
+         */
+        function excludeMasterIndexFromWheel(masterIdx) {
+            if (
+                typeof masterIdx !== 'number' ||
+                !Number.isInteger(masterIdx) ||
+                masterIdx < 0 ||
+                masterIdx >= masterEntries.length
+            ) {
+                return false;
+            }
+            excludedIndices.add(masterIdx);
+            applyWheelExclusions();
+            return true;
+        }
+
+        /**
+         * Restores a single excluded entry back onto the wheel.
+         */
+        function restoreExcludedIndex(masterIdx) {
+            if (isSpinning) return;
+            if (excludedIndices.has(masterIdx)) {
+                excludedIndices.delete(masterIdx);
+                applyWheelExclusions();
+            }
+        }
+
+        /**
+         * Clears all round exclusions so every entry in `#entriesTextarea` returns to the wheel.
+         */
+        function restartFullRound() {
+            if (isSpinning || excludedIndices.size === 0) return;
+            excludedIndices.clear();
+            lastWinnerMasterIndex = null;
+            lastWinnerText = null;
+            hideSidebarRemoveBtn();
+            applyWheelExclusions();
+        }
+
+        function updateRoundTrackingUI() {
+            const sortedExcludedIndices = Array.from(excludedIndices)
+                .filter(idx => idx >= 0 && idx < masterEntries.length)
+                .sort((a, b) => a - b);
+
+            restartRoundBtn.disabled = sortedExcludedIndices.length === 0;
+            extractedCountEl.textContent = sortedExcludedIndices.length;
+
+            if (sortedExcludedIndices.length === 0) {
+                extractedSection.classList.add('hidden');
+                extractedChips.innerHTML = '';
+                return;
+            }
+
+            extractedSection.classList.remove('hidden');
+            extractedChips.innerHTML = '';
+
+            sortedExcludedIndices.forEach(masterIdx => {
+                const entry = masterEntries[masterIdx];
+                if (!entry || !entry.text) return;
+
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'pointer-events-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-900/75 hover:bg-emerald-800 border border-rose-400/35 hover:border-emerald-400/50 text-[11px] text-rose-100 hover:text-white transition cursor-pointer max-w-full';
+                chip.title = `"${entry.text}" resta nella lista. Clicca per reinserire solo questo nome.`;
+                chip.onclick = () => restoreExcludedIndex(masterIdx);
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'line-through opacity-80 truncate max-w-[145px]';
+                labelSpan.textContent = entry.text;
+
+                const restoreIcon = document.createElement('span');
+                restoreIcon.className = 'text-emerald-300 font-bold text-[10px] shrink-0';
+                restoreIcon.textContent = '+';
+
+                chip.appendChild(labelSpan);
+                chip.appendChild(restoreIcon);
+                extractedChips.appendChild(chip);
+            });
+        }
+
+        /**
+         * DYNAMIC MAX-SIZE WHEEL SIZING VIA RESIZE OBSERVER + DPR SCALING
+         */
+        function resizeWheelCanvas() {
+            try {
+                const rect = wheelStage.getBoundingClientRect();
+                const maxDim = Math.min(rect.width, rect.height) - 8;
+                const size = Math.max(220, Math.floor(maxDim));
+
+                const dpr = window.devicePixelRatio || 1;
+                wheelCanvas.style.width = `${size}px`;
+                wheelCanvas.style.height = `${size}px`;
+                wheelCanvas.width = Math.floor(size * dpr);
+                wheelCanvas.height = Math.floor(size * dpr);
+
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawWheel();
+            } catch (e) {}
+        }
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const stageObserver = new ResizeObserver(() => {
+                resizeWheelCanvas();
+            });
+            stageObserver.observe(wheelStage);
+        }
+
+        /**
+         * RENDER FESTIVE CHRISTMAS WHEEL
+         */
+        function drawWheel() {
+            const width = parseFloat(wheelCanvas.style.width) || 420;
+            const height = parseFloat(wheelCanvas.style.height) || 420;
+            const cx = width / 2;
+            const cy = height / 2;
+            const outerRadius = Math.min(cx, cy) - 18;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const emptyMessage = masterEntries.length > 0 && activeEntries.length === 0
+                ? "Tutti estratti! Premi Ricomincia Giro"
+                : "Aggiungi nomi a destra →";
+            const activeList = activeEntries.length > 0 ? activeEntries.map(e => e.text) : [emptyMessage];
+            const count = activeList.length;
+            const arc = (Math.PI * 2) / count;
+
+            // 1. Ornate Metallic Gold Outer Frame
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerRadius + 11, 0, Math.PI * 2);
+            const goldRim = ctx.createLinearGradient(0, 0, width, height);
+            goldRim.addColorStop(0, '#fef08a');
+            goldRim.addColorStop(0.35, '#d97706');
+            goldRim.addColorStop(0.7, '#fde047');
+            goldRim.addColorStop(1, '#92400e');
+            ctx.fillStyle = goldRim;
+            ctx.fill();
+
+            // Deep Burgundy Velvet Inner Bezel Groove
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerRadius + 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#3b0712';
+            ctx.fill();
+            ctx.restore();
+
+            // 2. Draw Festive Slices
+            for (let i = 0; i < count; i++) {
+                const startAngle = currentAngle + i * arc;
+                const endAngle = startAngle + arc;
+                const paletteItem = CHRISTMAS_PALETTE[i % CHRISTMAS_PALETTE.length];
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, outerRadius, startAngle, endAngle);
+                ctx.closePath();
+
+                ctx.fillStyle = paletteItem.bg;
+                ctx.fill();
+
+                const radialDepth = ctx.createRadialGradient(cx, cy, outerRadius * 0.14, cx, cy, outerRadius);
+                radialDepth.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
+                radialDepth.addColorStop(0.75, 'rgba(255, 255, 255, 0.05)');
+                radialDepth.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+                ctx.fillStyle = radialDepth;
+                ctx.fill();
+
+                ctx.lineWidth = count > 28 ? 1 : 2;
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+                ctx.stroke();
+
+                // 3. Slice Participant Label
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + arc / 2);
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = paletteItem.text;
+
+                const dynamicMax = Math.max(11, Math.min(25, Math.floor(outerRadius / (count * 0.43))));
+                const fontSize = Math.min(dynamicMax, Math.floor(outerRadius * 0.08));
+                ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+
+                const textRadius = outerRadius - 22;
+                const maxTextWidth = outerRadius * 0.62;
+                let text = activeList[i];
+                if (ctx.measureText(text).width > maxTextWidth) {
+                    while (text.length > 1 && ctx.measureText(text + '…').width > maxTextWidth) {
+                        text = text.slice(0, -1);
+                    }
+                    text += '…';
+                }
+
+                ctx.shadowColor = paletteItem.text === '#fefce8' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.4)';
+                ctx.shadowBlur = 3;
+                ctx.fillText(text, textRadius, 0);
+                ctx.restore();
+            }
+
+            // 4. Golden Rim Pegs (Pins)
+            for (let i = 0; i < count; i++) {
+                const pegAngle = currentAngle + i * arc;
+                const px = cx + Math.cos(pegAngle) * (outerRadius - 5);
+                const py = cy + Math.sin(pegAngle) * (outerRadius - 5);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(px, py, count > 32 ? 2 : 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#fef08a';
+                ctx.shadowColor = 'rgba(0,0,0,0.7)';
+                ctx.shadowBlur = 3;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 5. Golden Top Pointer Flapper (12 o'clock)
+            drawGoldenPointer(cx, cy - outerRadius - 12);
+        }
+
+        function drawGoldenPointer(x, y) {
+            ctx.save();
+            ctx.translate(x, y + 6);
+            ctx.rotate(flapperDeflection);
+
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetY = 4;
+
+            ctx.beginPath();
+            ctx.moveTo(-16, -8);
+            ctx.lineTo(16, -8);
+            ctx.lineTo(0, 27);
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(0, -8, 0, 27);
+            grad.addColorStop(0, '#fef9c3');
+            grad.addColorStop(0.5, '#f59e0b');
+            grad.addColorStop(1, '#b45309');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#450a0a';
+            ctx.stroke();
+
+            // Ruby jewel rivet at top of pointer
+            ctx.beginPath();
+            ctx.arc(0, -2, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#be123c';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        /**
+         * SPIN PHYSICS & WINNER DETECTION
+         */
+        function getPointerSliceIndex() {
+            if (activeEntries.length === 0) return -1;
+            const count = activeEntries.length;
+            const arc = (Math.PI * 2) / count;
+            const pointerAngle = (Math.PI * 1.5 - currentAngle) % (Math.PI * 2);
+            const normalized = (pointerAngle + Math.PI * 2) % (Math.PI * 2);
+            return Math.floor(normalized / arc) % count;
+        }
+
+        function triggerSpin() {
+            if (isSpinning || activeEntries.length === 0) return;
+
+            ensureAudio();
+            hideSidebarRemoveBtn();
+            isSpinning = true;
+
+            angularVelocity = 0.35 + Math.random() * 0.22;
+            lastTickSlice = getPointerSliceIndex();
+            requestAnimationFrame(animateSpin);
+        }
+
+        function animateSpin() {
+            if (!isSpinning) return;
+
+            currentAngle = (currentAngle + angularVelocity) % (Math.PI * 2);
+
+            if (angularVelocity > 0.08) {
+                angularVelocity *= 0.991;
+            } else if (angularVelocity > 0.02) {
+                angularVelocity *= 0.986;
+            } else {
+                angularVelocity *= 0.978;
+            }
+
+            const currentSlice = getPointerSliceIndex();
+            if (currentSlice !== lastTickSlice) {
+                lastTickSlice = currentSlice;
+                playSleighTick();
+                flapperDeflection = -Math.min(0.42, angularVelocity * 1.3 + 0.14);
+            }
+
+            flapperDeflection *= 0.78;
+            drawWheel();
+
+            if (angularVelocity < 0.0012) {
+                isSpinning = false;
+                angularVelocity = 0;
+                flapperDeflection = 0;
+                drawWheel();
+                handleRoundFinished();
+            } else {
+                requestAnimationFrame(animateSpin);
+            }
+        }
+
+        function handleRoundFinished() {
+            const winSliceIdx = getPointerSliceIndex();
+            if (winSliceIdx < 0 || winSliceIdx >= activeEntries.length) return;
+
+            const winningEntry = activeEntries[winSliceIdx];
+            if (!winningEntry || !winningEntry.text || !winningEntry.text.trim()) return;
+
+            lastWinnerMasterIndex = winningEntry.masterIndex;
+            lastWinnerText = winningEntry.text.trim();
+
+            playChristmasFanfare();
+            triggerFestiveBurst();
+
+            const autoRemove = document.getElementById('autoRemoveToggle').checked;
+            if (autoRemove) {
+                excludeMasterIndexFromWheel(lastWinnerMasterIndex);
+                openWinnerModal(lastWinnerText, true);
+            } else {
+                openWinnerModal(lastWinnerText, false);
+            }
+        }
+
+        function resolveWinnerMasterIndex() {
+            if (
+                typeof lastWinnerMasterIndex === 'number' &&
+                Number.isInteger(lastWinnerMasterIndex) &&
+                lastWinnerMasterIndex >= 0 &&
+                lastWinnerMasterIndex < masterEntries.length
+            ) {
+                return lastWinnerMasterIndex;
+            }
+            if (lastWinnerText) {
+                const activeMatch = activeEntries.find(e => e.text === lastWinnerText);
+                if (activeMatch) return activeMatch.masterIndex;
+
+                const masterMatch = masterEntries.find(e => e.text === lastWinnerText);
+                if (masterMatch) return masterMatch.index;
+            }
+            return null;
+        }
+
+        /**
+         * CELEBRATORY WINNER MODAL & POST-ROUND EXCLUSION
+         */
+        function openWinnerModal(winnerName, alreadyRemoved) {
+            const safeWinner = (typeof winnerName === 'string' && winnerName.trim())
+                ? winnerName.trim()
+                : (typeof lastWinnerText === 'string' && lastWinnerText.trim()
+                    ? lastWinnerText.trim()
+                    : null);
+
+            if (!safeWinner) return;
+
+            const currentPrize = document.getElementById('prizeInput').value.trim() || "Premio di Natale";
+            document.getElementById('modalWinnerName').textContent = safeWinner;
+            document.getElementById('modalPrizeDisplay').textContent = currentPrize;
+
+            const resolvedIdx = resolveWinnerMasterIndex();
+            const isAlreadyExcluded = alreadyRemoved ||
+                (resolvedIdx !== null && excludedIndices.has(resolvedIdx));
+
+            modalRemoveBtn.classList.remove('hidden');
+            modalRemoveBtn.disabled = isAlreadyExcluded || resolvedIdx === null;
+            modalRemoveBtn.classList.toggle('opacity-55', modalRemoveBtn.disabled);
+            modalRemoveBtn.classList.toggle('pointer-events-none', modalRemoveBtn.disabled);
+            modalRemoveBtnLabel.textContent = isAlreadyExcluded
+                ? 'Escluso dalla ruota — Continua'
+                : 'Rimuovi dalla ruota e Continua';
+
+            winnerModal.classList.remove('hidden');
+            winnerModal.classList.add('flex');
+        }
+
+        function removeWinnerAndContinue() {
+            const targetIdx = resolveWinnerMasterIndex();
+            if (targetIdx !== null) {
+                excludeMasterIndexFromWheel(targetIdx);
+            }
+            lastWinnerText = null;
+            lastWinnerMasterIndex = null;
+            hideSidebarRemoveBtn();
+            closeModalOnly();
+        }
+
+        function keepWinnerAndContinue() {
+            closeModalOnly();
+            const targetIdx = resolveWinnerMasterIndex();
+            const safeName = (typeof lastWinnerText === 'string' && lastWinnerText.trim())
+                ? lastWinnerText.trim()
+                : (targetIdx !== null && masterEntries[targetIdx] ? masterEntries[targetIdx].text : '');
+
+            if (targetIdx !== null && !excludedIndices.has(targetIdx) && safeName) {
+                lastWinnerMasterIndex = targetIdx;
+                lastWinnerText = safeName;
+                sidebarLastWinnerNameEl.textContent = safeName;
+                sidebarRemoveLastBtn.disabled = false;
+                sidebarRemoveLastBtn.classList.remove('hidden');
+                sidebarRemoveLastBtn.classList.add('inline-flex');
+            } else {
+                hideSidebarRemoveBtn();
+            }
+        }
+
+        function removeLastWinnerFromWheel() {
+            const targetIdx = resolveWinnerMasterIndex();
+            if (targetIdx !== null) {
+                excludeMasterIndexFromWheel(targetIdx);
+            }
+            lastWinnerText = null;
+            lastWinnerMasterIndex = null;
+            hideSidebarRemoveBtn();
+        }
+
+        function hideSidebarRemoveBtn() {
+            sidebarLastWinnerNameEl.textContent = '';
+            sidebarRemoveLastBtn.classList.add('hidden');
+            sidebarRemoveLastBtn.classList.remove('inline-flex');
+        }
+
+        function closeModalOnly() {
+            winnerModal.classList.add('hidden');
+            winnerModal.classList.remove('flex');
+        }
+
+        /**
+         * CONTINUOUS GENTLE SNOWFALL + WINNER CONFETTI BURST ON SINGLE FX CANVAS
+         */
+        const fxCanvas = document.getElementById('fxCanvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        let snowflakes = [];
+        let confetti = [];
+
+        function initSnowflakes() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+            snowflakes = [];
+            for (let i = 0; i < 55; i++) {
+                snowflakes.push({
+                    x: Math.random() * fxCanvas.width,
+                    y: Math.random() * fxCanvas.height,
+                    r: Math.random() * 2.4 + 1,
+                    vy: Math.random() * 0.75 + 0.3,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    alpha: Math.random() * 0.45 + 0.2
+                });
+            }
+        }
+
+        function triggerFestiveBurst() {
+            const colors = ['#fbbf24', '#ef4444', '#10b981', '#fef08a', '#f43f5e', '#ffffff'];
+            const originX = wheelStage.getBoundingClientRect().width / 2;
+            const originY = window.innerHeight / 2 - 30;
+
+            for (let i = 0; i < 130; i++) {
+                confetti.push({
+                    x: originX + (Math.random() - 0.5) * 200,
+                    y: originY,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: (Math.random() - 0.85) * 16,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    gravity: 0.32 + Math.random() * 0.14,
+                    alpha: 1
+                });
+            }
+        }
+
+        function renderFxLoop() {
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+            for (const s of snowflakes) {
+                s.x += s.vx;
+                s.y += s.vy;
+                if (s.y > fxCanvas.height) {
+                    s.y = -5;
+                    s.x = Math.random() * fxCanvas.width;
+                }
+                if (s.x > fxCanvas.width) s.x = 0;
+                if (s.x < 0) s.x = fxCanvas.width;
+
+                fxCtx.save();
+                fxCtx.beginPath();
+                fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                fxCtx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                fxCtx.fill();
+                fxCtx.restore();
+            }
+
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const c = confetti[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += c.gravity;
+                c.vx *= 0.99;
+                c.rot += c.rotSpeed;
+                if (c.y > fxCanvas.height * 0.72) c.alpha -= 0.025;
+
+                if (c.alpha <= 0 || c.y > fxCanvas.height + 20) {
+                    confetti.splice(i, 1);
+                    continue;
+                }
+
+                fxCtx.save();
+                fxCtx.globalAlpha = Math.max(0, c.alpha);
+                fxCtx.translate(c.x, c.y);
+                fxCtx.rotate((c.rot * Math.PI) / 180);
+                fxCtx.fillStyle = c.color;
+                fxCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+                fxCtx.restore();
+            }
+
+            requestAnimationFrame(renderFxLoop);
+        }
+
+        /**
+         * KEYBOARD SHORTCUTS & CLEAN INITIALIZATION
+         */
+        window.addEventListener('resize', () => {
+            resizeWheelCanvas();
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        });
+
+        window.addEventListener('keydown', (e) => {
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+            if (e.code === 'Space' && activeTag !== 'input' && activeTag !== 'textarea') {
+                e.preventDefault();
+                if (!winnerModal.classList.contains('hidden')) {
+                    keepWinnerAndContinue();
+                } else {
+                    triggerSpin();
+                }
+            }
+        });
+
+        function initializeApp() {
+            try {
+                initSnowflakes();
+                renderFxLoop();
+                syncItemsFromTextarea();
+                resizeWheelCanvas();
+            } catch (e) {
+                console.error('Initialization error:', e);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', initializeApp);
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            initializeApp();
+        }
+    </script>
+</body>
+</html>

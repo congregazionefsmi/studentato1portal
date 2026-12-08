@@ -373,6 +373,35 @@
        SERVICE WORKER REGISTRATION & UPDATE
     ====================================== */
 
+    function waitForWorkerState(worker, targetStates, timeoutMs = 4000) {
+        return new Promise(resolve => {
+            if (!worker || targetStates.includes(worker.state)) {
+                resolve(worker ? worker.state : null);
+                return;
+            }
+
+            let settled = false;
+            const timer = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                worker.removeEventListener("statechange", onStateChange);
+                resolve(worker.state);
+            }, timeoutMs);
+
+            function onStateChange() {
+                if (targetStates.includes(worker.state)) {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    worker.removeEventListener("statechange", onStateChange);
+                    resolve(worker.state);
+                }
+            }
+
+            worker.addEventListener("statechange", onStateChange);
+        });
+    }
+
     async function registerServiceWorker() {
         if (!("serviceWorker" in navigator)) {
             throw new Error(
@@ -398,7 +427,7 @@
         await navigator.serviceWorker.ready;
 
         registration =
-            await navigator.serviceWorker.getRegistration(SW_SCOPE);
+            (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || registration;
 
         if (!registration || !registration.active) {
             throw new Error(
@@ -427,8 +456,10 @@
 
         let newWorker = registration.installing || registration.waiting;
 
-        if (!newWorker && registration.installing === null) {
-            await new Promise(resolve => setTimeout(resolve, 300));
+        if (!newWorker) {
+            await new Promise(resolve => setTimeout(resolve, 350));
+            registration =
+                (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || registration;
             newWorker = registration.installing || registration.waiting;
         }
 
@@ -449,47 +480,19 @@
             "info"
         );
 
-        const controllerChanged = new Promise(resolve => {
-            const onControllerChange = () => {
-                navigator.serviceWorker.removeEventListener(
-                    "controllerchange",
-                    onControllerChange
-                );
-                resolve();
-            };
-            navigator.serviceWorker.addEventListener(
-                "controllerchange",
-                onControllerChange
-            );
-        });
-
         if (newWorker.state === "installing") {
-            await new Promise(resolve => {
-                const onStateChange = () => {
-                    if (
-                        newWorker.state === "installed" ||
-                        newWorker.state === "redundant"
-                    ) {
-                        newWorker.removeEventListener("statechange", onStateChange);
-                        resolve();
-                    }
-                };
-                newWorker.addEventListener("statechange", onStateChange);
-            });
+            await waitForWorkerState(newWorker, ["installed", "activated", "redundant"], 5000);
         }
 
-        const waitingWorker = registration.waiting || newWorker;
+        const candidateWorker = registration.waiting || newWorker;
 
-        if (waitingWorker && waitingWorker.state === "installed") {
+        if (candidateWorker && candidateWorker.state === "installed") {
             const channel = new MessageChannel();
-            waitingWorker.postMessage({ type: "SKIP_WAITING" }, [channel.port2]);
+            candidateWorker.postMessage({ type: "SKIP_WAITING" }, [channel.port2]);
+            await waitForWorkerState(candidateWorker, ["activated", "redundant"], 4000);
         }
 
-        await Promise.race([
-            controllerChanged,
-            new Promise(resolve => setTimeout(resolve, 3000))
-        ]);
-
+        await new Promise(resolve => setTimeout(resolve, 150));
         registration =
             (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || registration;
 
@@ -512,7 +515,9 @@
 
     function sendCommand(type, onProgress) {
         return new Promise((resolve, reject) => {
-            if (!registration || !registration.active) {
+            const activeWorker = registration && registration.active;
+
+            if (!activeWorker) {
                 reject(
                     new Error("Service Worker non attivo.")
                 );
@@ -520,7 +525,6 @@
             }
 
             const channel = new MessageChannel();
-            const worker = registration.active;
 
             let completed = false;
 
@@ -563,7 +567,7 @@
             };
 
             try {
-                worker.postMessage(
+                activeWorker.postMessage(
                     { type },
                     [channel.port2]
                 );

@@ -3,7 +3,7 @@
    SERVICE WORKER
 ========================================== */
 
-const CACHE_NAME = "compendio-v1.0.6";
+const CACHE_NAME = "compendio-v1.0.7";
 const UPDATE_CACHE_NAME = CACHE_NAME + "-update";
 const STAGING_CACHE_NAME = CACHE_NAME + "-staging";
 const BACKUP_CACHE_NAME = CACHE_NAME + "-backup";
@@ -36,6 +36,7 @@ const APP_FILES = [
     "archive/tombola/js/offline/manual.js",
     "archive/tombola/js/offline/number-table.js",
     "archive/tombola/js/player/player.js",
+    "archive/wheel/index.html",
     "cache-manager.css",
     "cache-manager.html",
     "cache-manager.js",
@@ -703,6 +704,9 @@ const APP_FILES = [
     "compendio/songbook/18 Songbook Collection/Music Sheets 2026.pdf",
     "compendio/songbook/18 Songbook Collection/Novena di Natale.pdf",
     "compendio/songbook-viewer.html",
+    "dirittocanonico/app.js",
+    "dirittocanonico/canon.txt",
+    "dirittocanonico/index.html",
     "documentistudenti/applica-permesso.html",
     "documentistudenti/index - Copy.html",
     "documentistudenti/index.html",

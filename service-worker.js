@@ -1,17 +1,24 @@
-/* ==========================================
-   COMPENDIO DI PREGHIERE
-   SERVICE WORKER
-========================================== */
-
-const CACHE_NAME = "compendio-v1.0.7";
-const UPDATE_CACHE_NAME = CACHE_NAME + "-update";
-const STAGING_CACHE_NAME = CACHE_NAME + "-staging";
-const BACKUP_CACHE_NAME = CACHE_NAME + "-backup";
-
-/* ==========================================
-   FILES TO CACHE (Relative paths)
-========================================== */
-
+/* ==========================================
+   PROJECT SERVICE WORKER
+========================================== */
+
+const CACHE_PREFIX = "studentato1portal";
+const CACHE_VERSION = "2.0.9";
+const CACHE_NAME = CACHE_PREFIX + "-v" + CACHE_VERSION;
+const UPDATE_CACHE_NAME = CACHE_NAME + "-update";
+const STAGING_CACHE_NAME = CACHE_NAME + "-staging";
+const BACKUP_CACHE_NAME = CACHE_NAME + "-backup";
+
+/* ==========================================
+   ONLINE-ONLY FOLDERS
+========================================== */
+
+const ONLINE_ONLY_FOLDERS = [ "net" ];
+
+/* ==========================================
+   FILES TO CACHE (Relative paths)
+========================================== */
+
 const APP_FILES = [
     "app-config.json",
     "archive/index.html",
@@ -715,723 +722,457 @@ const APP_FILES = [
     "icons/app-icon-512.png",
     "index 1.html",
     "index.html",
-    "manifest.webmanifest"
-];
-
-/* ==========================================
-   URL HELPERS
-   Works at domain root or inside a subfolder.
-========================================== */
-
-function appURL(file) {
-    return new URL(file, self.registration.scope).href;
-}
-
-function isInsideScope(url) {
-    return url.href.startsWith(self.registration.scope);
-}
-
-/* ==========================================
-   OFFLINE NAVIGATION RESOLUTION
-   Supports:
-   - page.html
-   - page
-   - nested/page.html
-   - nested/page
-   - trailing slashes
-   - query parameters
-========================================== */
-
-async function findCachedNavigation(cache, url) {
-    const scopeURL = new URL(self.registration.scope);
-
-    const pathname = url.pathname;
-    const search = url.search;
-
-    const candidates = [];
-
-    function addCandidate(path) {
-        if (!path) return;
-
-        if (!candidates.includes(path)) {
-            candidates.push(path);
-        }
-    }
-
-    // 1. Original URL
-    addCandidate(pathname);
-
-    // 2. Remove trailing slash
-    let cleanPath = pathname;
-
-    if (
-        cleanPath.endsWith("/") &&
-        cleanPath !== scopeURL.pathname
-    ) {
-        cleanPath = cleanPath.slice(0, -1);
-        addCandidate(cleanPath);
-    }
-
-    // 3. Add or remove .html
-    const lastSegment = cleanPath.split("/").pop();
-
-    if (lastSegment && !lastSegment.includes(".")) {
-        // Extensionless URL -> HTML file
-        addCandidate(cleanPath + ".html");
-
-        // Also try directory index
-        addCandidate(cleanPath + "/index.html");
-    } else if (lastSegment && lastSegment.toLowerCase().endsWith(".html")) {
-        // HTML URL -> extensionless URL
-        addCandidate(
-            cleanPath.slice(0, -5)
-        );
-    }
-
-    // 4. Try all candidates in the active cache
-    for (const candidate of candidates) {
-        const candidateURL = new URL(
-            candidate + search,
-            url.origin
-        );
-
-        // First: exact URL, including query
-        let response = await cache.match(candidateURL.href);
-
-        if (response) {
-            return response;
-        }
-
-        // Second: ignore query parameters
-        response = await cache.match(candidateURL.href, {
-            ignoreSearch: true
-        });
-
-        if (response) {
-            return response;
-        }
-    }
-
-    return null;
-}
-
-function sendProgress(port, data) {
-    if (!port) return;
-
-    try {
-        port.postMessage({
-            type: "PROGRESS",
-            ...data
-        });
-    } catch (error) {
-        console.error("Could not send progress:", error);
-    }
-}
-
-function sendFinal(port, data) {
-    if (!port) return;
-
-    try {
-        port.postMessage({
-            final: true,
-            ...data
-        });
-    } catch (error) {
-        console.error("Could not send final response:", error);
-    }
-}
-
-/* ==========================================
-   INSTALL
-   Do not download files automatically.
-   Cache Manager controls the download.
-========================================== */
-
-self.addEventListener("install", event => {
-    event.waitUntil(self.skipWaiting());
-});
-
-/* ==========================================
-   ACTIVATE
-   Delete only old Compendio caches.
-   Never delete unrelated browser caches.
-========================================== */
-
-self.addEventListener("activate", event => {
-    event.waitUntil((async () => {
-        const keys = await caches.keys();
-
-        const compendioCachePattern =
-            /^compendio-v\d+\.\d+\.\d+(?:-(?:update|staging|backup))?$/;
-
-        for (const key of keys) {
-            if (
-                compendioCachePattern.test(key) &&
-                key !== CACHE_NAME
-            ) {
-                await caches.delete(key);
-            }
-        }
-
-        await self.clients.claim();
-    })());
-});
-
-/* ==========================================
-   CACHE STATUS
-========================================== */
-
-async function getCacheStatus() {
-    const cache = await caches.open(CACHE_NAME);
-
-    const files = [];
-    let cachedCount = 0;
-
-    for (const file of APP_FILES) {
-        const url = appURL(file);
-        const response = await cache.match(url);
-
-        const isCached = !!response;
-
-        if (isCached) {
-            cachedCount++;
-        }
-
-        files.push({
-            file,
-            cached: isCached
-        });
-    }
-
-    return {
-        success: true,
-        total: APP_FILES.length,
-        cached: cachedCount,
-        missing: APP_FILES.length - cachedCount,
-        files
-    };
-}
-
-/* ==========================================
-   DOWNLOAD ONE FILE
-   Normalize HTTP response before caching.
-========================================== */
-
-async function downloadFile(file, cache) {
-    const url = appURL(file);
-
-    const response = await fetch(url, {
-        method: "GET",
-        cache: "no-store",
-        credentials: "same-origin"
-    });
-
-    if (!response.ok) {
-        throw new Error(
-            "HTTP " + response.status + " - " + file
-        );
-    }
-
-    if (response.type === "opaque") {
-        throw new Error("Opaque response - " + file);
-    }
-
-    const headers = new Headers(response.headers);
-
-    headers.delete("content-encoding");
-    headers.delete("content-length");
-    headers.delete("transfer-encoding");
-
-    const cleanResponse = new Response(
-        response.body,
-        {
-            status: response.status,
-            statusText: response.statusText,
-            headers: headers
-        }
-    );
-
-    await cache.put(url, cleanResponse);
-
-    return true;
-}
-
-/* ==========================================
-   FETCH MISSING FILES
-   Existing cached files are preserved.
-========================================== */
-
-async function fetchMissingFiles(port) {
-    const mainCache = await caches.open(CACHE_NAME);
-
-    let downloaded = 0;
-    let alreadyCached = 0;
-    const errors = [];
-
-    const total = APP_FILES.length;
-
-    for (let i = 0; i < total; i++) {
-        const file = APP_FILES[i];
-        const url = appURL(file);
-
-        const existing = await mainCache.match(url);
-
-        if (existing) {
-            alreadyCached++;
-
-            sendProgress(port, {
-                operation: "FETCH_MISSING",
-                current: i + 1,
-                total,
-                file,
-                status: "cached",
-                downloaded,
-                alreadyCached,
-                failed: errors.length
-            });
-
-            continue;
-        }
-
-        try {
-            await downloadFile(file, mainCache);
-            downloaded++;
-
-            sendProgress(port, {
-                operation: "FETCH_MISSING",
-                current: i + 1,
-                total,
-                file,
-                status: "downloaded",
-                downloaded,
-                alreadyCached,
-                failed: errors.length
-            });
-        } catch (error) {
-            console.error("Download failed:", file, error);
-
-            errors.push({
-                file,
-                error: error.message
-            });
-
-            sendProgress(port, {
-                operation: "FETCH_MISSING",
-                current: i + 1,
-                total,
-                file,
-                status: "failed",
-                error: error.message,
-                downloaded,
-                alreadyCached,
-                failed: errors.length
-            });
-        }
-    }
-
-    return {
-        success: errors.length === 0,
-        total,
-        downloaded,
-        alreadyCached,
-        failed: errors.length,
-        errors
-    };
-}
-
-/* ==========================================
-   BACK UP MAIN CACHE
-========================================== */
-
-async function backupMainCache() {
-    await caches.delete(BACKUP_CACHE_NAME);
-
-    const backup = await caches.open(BACKUP_CACHE_NAME);
-    const main = await caches.open(CACHE_NAME);
-
-    const requests = await main.keys();
-
-    try {
-        for (const request of requests) {
-            const response = await main.match(request);
-
-            if (!response) {
-                throw new Error(
-                    "Could not read existing cache entry: " + request.url
-                );
-            }
-
-            await backup.put(request, response.clone());
-        }
-    } catch (error) {
-        await caches.delete(BACKUP_CACHE_NAME);
-        throw error;
-    }
-
-    return requests.length;
-}
-
-/* ==========================================
-   RESTORE MAIN CACHE FROM BACKUP
-========================================== */
-
-async function restoreMainCache() {
-    const backup = await caches.open(BACKUP_CACHE_NAME);
-    const backupRequests = await backup.keys();
-
-    await caches.delete(CACHE_NAME);
-
-    const main = await caches.open(CACHE_NAME);
-
-    for (const request of backupRequests) {
-        const response = await backup.match(request);
-
-        if (!response) {
-            throw new Error(
-                "Could not restore cache entry: " + request.url
-            );
-        }
-
-        await main.put(request, response.clone());
-    }
-
-    return backupRequests.length;
-}
-
-/* ==========================================
-   REBUILD CACHE
-========================================== */
-
-async function rebuildCache(port) {
-    await caches.delete(STAGING_CACHE_NAME);
-
-    const staging = await caches.open(STAGING_CACHE_NAME);
-
-    const total = APP_FILES.length;
-    const errors = [];
-
-    for (let i = 0; i < total; i++) {
-        const file = APP_FILES[i];
-
-        try {
-            await downloadFile(file, staging);
-
-            sendProgress(port, {
-                operation: "CLEAR_CACHE_AND_FETCH_ALL",
-                phase: "downloading",
-                current: i + 1,
-                total,
-                file,
-                status: "downloaded",
-                failed: errors.length
-            });
-        } catch (error) {
-            console.error("Staging download failed:", file, error);
-
-            errors.push({
-                file,
-                error: error.message
-            });
-
-            sendProgress(port, {
-                operation: "CLEAR_CACHE_AND_FETCH_ALL",
-                phase: "downloading",
-                current: i + 1,
-                total,
-                file,
-                status: "failed",
-                error: error.message,
-                failed: errors.length
-            });
-        }
-    }
-
-    if (errors.length > 0) {
-        await caches.delete(STAGING_CACHE_NAME);
-
-        return {
-            success: false,
-            stage: "download",
-            message: "Some files could not be downloaded. Existing cache was preserved.",
-            total,
-            downloaded: total - errors.length,
-            failed: errors.length,
-            errors
-        };
-    }
-
-    sendProgress(port, {
-        operation: "CLEAR_CACHE_AND_FETCH_ALL",
-        phase: "backup",
-        message: "Backing up existing cache..."
-    });
-
-    try {
-        await backupMainCache();
-    } catch (error) {
-        await caches.delete(STAGING_CACHE_NAME);
-
-        return {
-            success: false,
-            stage: "backup",
-            message: "Backup failed. Existing cache was not replaced.",
-            error: error.message
-        };
-    }
-
-    try {
-        sendProgress(port, {
-            operation: "CLEAR_CACHE_AND_FETCH_ALL",
-            phase: "replacing",
-            message: "Replacing existing cache..."
-        });
-
-        await caches.delete(CACHE_NAME);
-
-        const main = await caches.open(CACHE_NAME);
-        const stagingRequests = await staging.keys();
-
-        for (let i = 0; i < stagingRequests.length; i++) {
-            const request = stagingRequests[i];
-            const response = await staging.match(request);
-
-            if (!response) {
-                throw new Error(
-                    "Staged file could not be read: " + request.url
-                );
-            }
-
-            await main.put(request, response.clone());
-
-            sendProgress(port, {
-                operation: "CLEAR_CACHE_AND_FETCH_ALL",
-                phase: "replacing",
-                current: i + 1,
-                total: stagingRequests.length,
-                file: request.url,
-                status: "copied"
-            });
-        }
-
-        const verification = await getCacheStatus();
-
-        if (verification.missing > 0) {
-            throw new Error(
-                verification.missing +
-                " files are missing after cache replacement."
-            );
-        }
-
-        await caches.delete(STAGING_CACHE_NAME);
-        await caches.delete(BACKUP_CACHE_NAME);
-
-        return {
-            success: true,
-            total,
-            downloaded: total,
-            cached: verification.cached,
-            message: "All files were downloaded and cached successfully."
-        };
-    } catch (error) {
-        console.error("Cache replacement failed:", error);
-
-        try {
-            sendProgress(port, {
-                operation: "CLEAR_CACHE_AND_FETCH_ALL",
-                phase: "rollback",
-                message: "Replacement failed. Restoring previous cache..."
-            });
-
-            await restoreMainCache();
-
-            await caches.delete(STAGING_CACHE_NAME);
-            await caches.delete(BACKUP_CACHE_NAME);
-
-            return {
-                success: false,
-                stage: "replacement",
-                restored: true,
-                message: "Replacement failed. Previous cache was restored.",
-                error: error.message
-            };
-        } catch (restoreError) {
-            console.error("Cache restoration failed:", restoreError);
-
-            return {
-                success: false,
-                stage: "rollback",
-                restored: false,
-                message: "Replacement and restoration both failed. Backup cache was retained.",
-                error: error.message,
-                restoreError: restoreError.message
-            };
-        }
-    }
-}
-
-/* ==========================================
-   MESSAGE HANDLER
-========================================== */
-
-self.addEventListener("message", event => {
-    if (!event.data || !event.data.type) {
-        return;
-    }
-
-    const type = event.data.type;
-    const port = event.ports && event.ports[0];
-
-    event.waitUntil((async () => {
-        try {
-            let result;
-
-            switch (type) {
-                case "SKIP_WAITING":
-                    await self.skipWaiting();
-                    result = {
-                        success: true,
-                        skippedWaiting: true
-                    };
-                    break;
-
-                case "GET_CACHE_STATUS":
-                    result = await getCacheStatus();
-                    break;
-
-                case "FETCH_MISSING":
-                    result = await fetchMissingFiles(port);
-                    break;
-
-                case "CLEAR_CACHE_AND_FETCH_ALL":
-                    result = await rebuildCache(port);
-                    break;
-
-                case "UPDATE_APP":
-                    result = await rebuildCache(port);
-                    break;
-
-                default:
-                    return;
-            }
-
-            sendFinal(port, result);
-        } catch (error) {
-            console.error("Service Worker operation failed:", error);
-
-            sendFinal(port, {
-                success: false,
-                error: error.message || "Unknown Service Worker error"
-            });
-        }
-    })());
-});
-
-/* ==========================================
-   FETCH
-   Cache-first for files inside app scope.
-========================================== */
-
-self.addEventListener("fetch", event => {
-    const request = event.request;
-
-    if (request.method !== "GET") {
-        return;
-    }
-
-    const url = new URL(request.url);
-
-    if (url.origin !== self.location.origin) {
-        return;
-    }
-
-    if (!isInsideScope(url)) {
-        return;
-    }
-
-    event.respondWith((async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const scopeURL = new URL(self.registration.scope);
-
-        if (
-            request.mode === "navigate" &&
-            url.pathname === scopeURL.pathname
-        ) {
-            const indexResponse = await cache.match(
-                appURL("index.html")
-            );
-
-            if (indexResponse) {
-                return indexResponse;
-            }
-        }
-
-        if (
-            request.mode === "navigate" &&
-            url.pathname.endsWith("/songbook-viewer.html")
-        ) {
-            const viewerResponse = await cache.match(
-                appURL("songbook-viewer.html")
-            );
-
-            if (viewerResponse) {
-                return viewerResponse;
-            }
-        }
-
-        let cached = await cache.match(request);
-
-        if (cached) {
-            return cached;
-        }
-
-        cached = await cache.match(request, {
-            ignoreSearch: true
-        });
-
-        if (cached) {
-            return cached;
-        }
-
-        if (request.mode === "navigate") {
-            cached = await findCachedNavigation(
-                cache,
-                url
-            );
-
-            if (cached) {
-                return cached;
-            }
-        }
-
-        try {
-            return await fetch(request);
-        } catch (error) {
-            console.warn(
-                "Network unavailable:",
-                url.href
-            );
-
-            if (request.mode === "navigate") {
-                const fallback = await cache.match(
-                    appURL("index.html")
-                );
-
-                if (fallback) {
-                    return fallback;
-                }
-            }
-
-            return new Response(
-                "You are offline and this file is not available in the cache.",
-                {
-                    status: 503,
-                    statusText: "Offline",
-                    headers: {
-                        "Content-Type":
-                            "text/plain; charset=utf-8"
-                    }
-                }
-            );
-        }
-    })());
+    "manifest.webmanifest",
+    "offline.html"
+];
+
+/* ==========================================
+   URL HELPERS
+   Works at domain root or inside a subfolder.
+========================================== */
+
+function appURL(file) {
+    return new URL(file, self.registration.scope).href;
+}
+
+function isInsideScope(url) {
+    return url.href.startsWith(self.registration.scope);
+}
+
+/* ==========================================
+   UNIVERSAL OFFLINE & NAVIGATION HELPERS
+========================================== */
+
+function escapeRegExp(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function getOfflineResponse(cache) {
+    const activeCache = cache || await caches.open(CACHE_NAME);
+    const offlineURL = appURL("offline.html");
+    const cachedOfflinePage = await activeCache.match(offlineURL) || await activeCache.match(offlineURL, { ignoreSearch: true });
+
+    if (cachedOfflinePage) {
+        return cachedOfflinePage;
+    }
+
+    return new Response(
+        "<!doctype html><html lang=\"it\"><meta charset=\"utf-8\">" +
+        "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+        "<title>Connessione necessaria</title>" +
+        "<body style=\"font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:3rem 1.5rem;color:#1b2430\">" +
+        "<h1>Connessione Internet necessaria</h1>" +
+        "<p>Questa pagina richiede una connessione Internet attiva.</p>" +
+        "<button onclick=\"location.reload()\">Riprova</button>" +
+        "</body></html>",
+        {
+            status: 503,
+            statusText: "Offline",
+            headers: { "Content-Type": "text/html; charset=utf-8" }
+        }
+    );
+}
+
+function isOnlineOnlyPath(url, scopeURL) {
+    if (!url || !scopeURL || !isInsideScope(url)) {
+        return false;
+    }
+
+    const relativePath = url.pathname
+        .slice(scopeURL.pathname.length)
+        .replace(/^\/+|\/+$/g, "")
+        .toLowerCase();
+
+    if (!relativePath) {
+        return false;
+    }
+
+    const firstSegment = relativePath.split("/")[0];
+    return ONLINE_ONLY_FOLDERS.includes(firstSegment);
+}
+
+function isApiRequest(request, url, scopeURL) {
+    if (!request || request.mode === "navigate") {
+        return false;
+    }
+
+    const relativePath = (url && scopeURL && url.pathname.startsWith(scopeURL.pathname))
+        ? url.pathname.slice(scopeURL.pathname.length)
+        : (url ? url.pathname : "");
+
+    const accept = (request.headers.get("Accept") || "").toLowerCase();
+
+    return /(^|\/)api(\/|$)/i.test(relativePath) ||
+        accept.includes("application/json");
+}
+
+function createOfflineJsonResponse(message) {
+    return new Response(
+        JSON.stringify({
+            success: false,
+            offline: true,
+            error: message || "You are offline and the requested API is unavailable."
+        }),
+        {
+            status: 503,
+            statusText: "Offline",
+            headers: {
+                "Content-Type": "application/json; charset=utf-8"
+            }
+        }
+    );
+}
+
+function createOfflineTextResponse(message) {
+    return new Response(
+        message || "You are offline and this file is not available in the cache.",
+        {
+            status: 503,
+            statusText: "Offline",
+            headers: {
+                "Content-Type": "text/plain; charset=utf-8"
+            }
+        }
+    );
+}
+
+/* ==========================================
+   OFFLINE NAVIGATION RESOLUTION
+   Supports:
+- page.html
+- page
+- nested/page.html
+- nested/page
+- trailing slashes
+- query parameters
+========================================== */
+
+async function findCachedNavigation(cache, url) {
+    const scopeURL = new URL(self.registration.scope);
+
+    const pathname = url.pathname;
+    const search = url.search;
+
+    const candidates = [];
+
+    function addCandidate(path) {
+        if (!path) return;
+
+        if (!candidates.includes(path)) {
+            candidates.push(path);
+        }
+    }
+
+    // 1. Original URL
+    addCandidate(pathname);
+
+    // 2. Remove trailing slash
+    let cleanPath = pathname;
+
+    if (
+        cleanPath.endsWith("/") &&
+        cleanPath !== scopeURL.pathname
+    ) {
+        cleanPath = cleanPath.slice(0, -1);
+        addCandidate(cleanPath);
+    }
+
+    // 3. Add or remove .html
+    const lastSegment = cleanPath.split("/").pop();
+
+    if (lastSegment && !lastSegment.includes(".")) {
+        // Extensionless URL -> HTML file
+        addCandidate(cleanPath + ".html");
+
+        // Also try directory index
+        addCandidate(cleanPath + "/index.html");
+    } else if (lastSegment && lastSegment.toLowerCase().endsWith(".html")) {
+        // HTML URL -> extensionless URL
+        addCandidate(
+            cleanPath.slice(0, -5)
+        );
+    }
+
+    // 4. Try all candidates in the active cache
+    for (const candidate of candidates) {
+        const candidateURL = new URL(
+            candidate + search,
+            url.origin
+        );
+
+        // First: exact URL, including query
+        let response = await cache.match(candidateURL.href);
+
+        if (response) {
+            return response;
+        }
+
+        // Second: ignore query parameters
+        response = await cache.match(candidateURL.href, {
+            ignoreSearch: true
+        });
+
+        if (response) {
+            return response;
+        }
+    }
+
+    return null;
+}
+
+function sendProgress(port, data) {
+    if (!port) return;
+
+    try {
+        port.postMessage({
+            type: "PROGRESS",
+            ...data
+        });
+    } catch (error) {
+        console.error("Could not send progress:", error);
+    }
+}
+
+function sendFinal(port, data) {
+    if (!port) return;
+
+    try {
+        port.postMessage({
+            final: true,
+            ...data
+        });
+    } catch (error) {
+        console.error("Could not send final response:", error);
+    }
+}
+
+/* ==========================================
+   INSTALL
+   Do not download files automatically.
+   Cache Manager controls the download.
+========================================== */
+
+self.addEventListener("install", event => {
+    event.waitUntil(self.skipWaiting());
+});
+
+/* ==========================================
+   ACTIVATE
+   Delete only old caches belonging to this project.
+   Never delete unrelated browser caches.
+========================================== */
+
+self.addEventListener("activate", event => {
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+
+        const projectCachePattern = new RegExp(
+            "^" + escapeRegExp(CACHE_PREFIX) + "-v\\d+\\.\\d+\\.\\d+(?:-(?:update|staging|backup))?$"
+        );
+
+        for (const key of keys) {
+            if (
+                projectCachePattern.test(key) &&
+                key !== CACHE_NAME
+            ) {
+                await caches.delete(key);
+            }
+        }
+
+        await self.clients.claim();
+    })());
+});
+
+/* ==========================================
+   CACHE STATUS
+========================================== */
+
+async function getCacheStatus() {
+    const cache = await caches.open(CACHE_NAME);
+
+    const files = [];
+    let cachedCount = 0;
+
+    for (const file of APP_FILES) {
+        const url = appURL(file);
+        const response = await cache.match(url);
+
+        const isCached = !!response;
+
+        if (isCached) {
+            cachedCount++;
+        }
+
+        files.push({
+            file,
+            cached: isCached
+        });
+    }
+
+    return {
+        success: true,
+        total: APP_FILES.length,
+        cached: cachedCount,
+        missing: APP_FILES.length - cachedCount,
+        files
+    };
+}
+
+/* ==========================================
+   DOWNLOAD ONE FILE
+   Normalize HTTP response before caching.
+========================================== */
+
+async function downloadFile(file, cache) {
+    const url = appURL(file);
+
+    const response = await fetch(url, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            "HTTP " + response.status + " - " + file
+        );
+    }
+
+    if (response.type === "opaque") {
+        throw new Error("Opaque response - " + file);
+    }
+
+    const headers = new Headers(response.headers);
+
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    headers.delete("transfer-encoding");
+
+    const cleanResponse = new Response(
+        response.body,
+        {
+            status: response.status,
+            statusText: response.statusText,
+            headers: headers
+        }
+    );
+
+    await cache.put(url, cleanResponse);
+
+    return true;
+}
+
+/* ==========================================
+   FETCH
+   Universal offline handling for scope requests,
+   online-only folders, HTML navigations, and APIs.
+========================================== */
+
+self.addEventListener("fetch", event => {
+    const request = event.request;
+
+    if (request.method !== "GET") {
+        return;
+    }
+
+    const url = new URL(request.url);
+
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+
+    if (!isInsideScope(url)) {
+        return;
+    }
+
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const scopeURL = new URL(self.registration.scope);
+        const onlineOnly = isOnlineOnlyPath(url, scopeURL);
+
+        // Online-only folders always bypass cache and request fresh network data.
+        if (onlineOnly) {
+            try {
+                const networkResponse = await fetch(request.url, {
+                    method: "GET",
+                    cache: "no-store",
+                    credentials: request.credentials || "same-origin"
+                });
+
+                return networkResponse;
+            } catch (error) {
+                console.warn("Online-only network unavailable:", url.href, error);
+
+                if (request.mode === "navigate") {
+                    return await getOfflineResponse(cache);
+                }
+
+                if (isApiRequest(request, url, scopeURL)) {
+                    return createOfflineJsonResponse(
+                        "You are offline and this online-only endpoint requires an active connection."
+                    );
+                }
+
+                return createOfflineTextResponse(
+                    "You are offline and this online-only resource requires an active connection."
+                );
+            }
+        }
+
+        // Same-origin HTML navigation (top-level or iframe) within scope.
+        if (request.mode === "navigate") {
+            if (url.pathname === scopeURL.pathname) {
+                const indexResponse = await cache.match(appURL("index.html"));
+                if (indexResponse) {
+                    return indexResponse;
+                }
+            }
+
+            let cachedNav = await findCachedNavigation(cache, url);
+            if (cachedNav) {
+                return cachedNav;
+            }
+
+            cachedNav = await cache.match(request) || await cache.match(request, { ignoreSearch: true });
+            if (cachedNav) {
+                return cachedNav;
+            }
+
+            try {
+                return await fetch(request);
+            } catch (error) {
+                console.warn("Navigation network unavailable:", url.href, error);
+                return await getOfflineResponse(cache);
+            }
+        }
+
+        // Non-navigation requests within scope.
+        if (!isApiRequest(request, url, scopeURL)) {
+            let cachedAsset = await cache.match(request);
+            if (cachedAsset) {
+                return cachedAsset;
+            }
+
+            cachedAsset = await cache.match(request, { ignoreSearch: true });
+            if (cachedAsset) {
+                return cachedAsset;
+            }
+        }
+
+        try {
+            return await fetch(request);
+        } catch (error) {
+            console.warn("Network unavailable:", url.href, error);
+
+            if (isApiRequest(request, url, scopeURL)) {
+                return createOfflineJsonResponse(
+                    "You are offline and the requested API is unavailable."
+                );
+            }
+
+            return createOfflineTextResponse(
+                "You are offline and this file is not available in the cache."
+            );
+        }
+    })());
 });

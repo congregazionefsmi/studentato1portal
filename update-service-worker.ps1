@@ -12,53 +12,273 @@ function Convert-ToJsStringLiteral {
     return '"' + $escaped + '"'
 }
 
-function New-ServiceWorkerTemplate {
+function Get-ProjectCachePrefix {
+    param([string]$ProjectPath)
+
+    $folderName = Split-Path -Path $ProjectPath -Leaf
+    if ([string]::IsNullOrWhiteSpace($folderName)) {
+        return 'app'
+    }
+
+    $slug = $folderName.ToLowerInvariant()
+    $slug = [regex]::Replace($slug, '[^a-z0-9]+', '-')
+    $slug = $slug.Trim('-')
+
+    if ([string]::IsNullOrWhiteSpace($slug)) {
+        return 'app'
+    }
+
+    return $slug
+}
+
+function ConvertTo-JsStringArray {
+    param([string[]]$Items)
+
+    if (-not $Items -or $Items.Count -eq 0) {
+        return '[]'
+    }
+
+    $literals = foreach ($item in $Items) {
+        Convert-ToJsStringLiteral $item
+    }
+
+    return '[ ' + ($literals -join ', ') + ' ]'
+}
+
+function New-DefaultOfflineHtml {
+    return @'
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Connessione Internet necessaria</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #526071;
+      --accent: #1d5fa7;
+      --accent-hover: #154880;
+      --border: #d9e0e8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141a;
+        --card: #182029;
+        --text: #eef2f6;
+        --muted: #a3b1c2;
+        --accent: #4c8dff;
+        --accent-hover: #3674e0;
+        --border: #2a3644;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    p {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      width: 100%;
+      max-width: 240px;
+    }
+    button:hover {
+      background: var(--accent-hover);
+    }
+    button:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Connessione Internet necessaria</h1>
+    <p>Questa risorsa o pagina richiede una connessione Internet attiva. Controlla la rete e riprova.</p>
+    <button type="button" onclick="location.reload()">Riprova</button>
+  </main>
+</body>
+</html>
+'@
+}
+
+function Get-CacheConstantsBlock {
     param(
-        [string]$Version,
-        [string]$AppFilesArray
+        [string]$CachePrefix,
+        [string]$Version
     )
 
-    $nl = "`r`n"
+    $jsPrefix = Convert-ToJsStringLiteral $CachePrefix
+    $jsVersion = Convert-ToJsStringLiteral $Version
 
     return @"
-/* ==========================================
-   COMPENDIO DI PREGHIERE
-   SERVICE WORKER
-========================================== */
-
-const CACHE_NAME = "compendio-v$Version";
+const CACHE_PREFIX = $jsPrefix;
+const CACHE_VERSION = $jsVersion;
+const CACHE_NAME = CACHE_PREFIX + "-v" + CACHE_VERSION;
 const UPDATE_CACHE_NAME = CACHE_NAME + "-update";
 const STAGING_CACHE_NAME = CACHE_NAME + "-staging";
 const BACKUP_CACHE_NAME = CACHE_NAME + "-backup";
-
-/* ==========================================
-   FILES TO CACHE (Relative paths)
-========================================== */
-
-$AppFilesArray
-
-/* ==========================================
-   URL HELPERS
-   Works at domain root or inside a subfolder.
-========================================== */
-
-function appURL(file) {
-    return new URL(file, self.registration.scope).href;
+"@
 }
 
-function isInsideScope(url) {
-    return url.href.startsWith(self.registration.scope);
+function Get-OnlineOnlyConfigBlock {
+    param([string[]]$OnlineOnlyFolders)
+
+    $normalized = @(
+        $OnlineOnlyFolders |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+        ForEach-Object { $_.Trim().Trim('/').ToLowerInvariant() } |
+        Where-Object { $_ -ne '' } |
+        Sort-Object -Unique
+    )
+
+    $jsArray = ConvertTo-JsStringArray $normalized
+    return "const ONLINE_ONLY_FOLDERS = $jsArray;"
+}
+
+function Get-OfflineHelpersBlock {
+    return @'
+function escapeRegExp(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function getOfflineResponse(cache) {
+    const activeCache = cache || await caches.open(CACHE_NAME);
+    const offlineURL = appURL("offline.html");
+    const cachedOfflinePage = await activeCache.match(offlineURL) || await activeCache.match(offlineURL, { ignoreSearch: true });
+
+    if (cachedOfflinePage) {
+        return cachedOfflinePage;
+    }
+
+    return new Response(
+        "<!doctype html><html lang=\"it\"><meta charset=\"utf-8\">" +
+        "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+        "<title>Connessione necessaria</title>" +
+        "<body style=\"font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:3rem 1.5rem;color:#1b2430\">" +
+        "<h1>Connessione Internet necessaria</h1>" +
+        "<p>Questa pagina richiede una connessione Internet attiva.</p>" +
+        "<button onclick=\"location.reload()\">Riprova</button>" +
+        "</body></html>",
+        {
+            status: 503,
+            statusText: "Offline",
+            headers: { "Content-Type": "text/html; charset=utf-8" }
+        }
+    );
+}
+
+function isOnlineOnlyPath(url, scopeURL) {
+    if (!url || !scopeURL || !isInsideScope(url)) {
+        return false;
+    }
+
+    const relativePath = url.pathname
+        .slice(scopeURL.pathname.length)
+        .replace(/^\/+|\/+$/g, "")
+        .toLowerCase();
+
+    if (!relativePath) {
+        return false;
+    }
+
+    const firstSegment = relativePath.split("/")[0];
+    return ONLINE_ONLY_FOLDERS.includes(firstSegment);
+}
+
+function isApiRequest(request, url, scopeURL) {
+    if (!request || request.mode === "navigate") {
+        return false;
+    }
+
+    const relativePath = (url && scopeURL && url.pathname.startsWith(scopeURL.pathname))
+        ? url.pathname.slice(scopeURL.pathname.length)
+        : (url ? url.pathname : "");
+
+    const accept = (request.headers.get("Accept") || "").toLowerCase();
+
+    return /(^|\/)api(\/|$)/i.test(relativePath) ||
+        accept.includes("application/json");
+}
+
+function createOfflineJsonResponse(message) {
+    return new Response(
+        JSON.stringify({
+            success: false,
+            offline: true,
+            error: message || "You are offline and the requested API is unavailable."
+        }),
+        {
+            status: 503,
+            statusText: "Offline",
+            headers: {
+                "Content-Type": "application/json; charset=utf-8"
+            }
+        }
+    );
+}
+
+function createOfflineTextResponse(message) {
+    return new Response(
+        message || "You are offline and this file is not available in the cache.",
+        {
+            status: 503,
+            statusText: "Offline",
+            headers: {
+                "Content-Type": "text/plain; charset=utf-8"
+            }
+        }
+    );
 }
 
 /* ==========================================
    OFFLINE NAVIGATION RESOLUTION
    Supports:
-   - page.html
-   - page
-   - nested/page.html
-   - nested/page
-   - trailing slashes
-   - query parameters
+- page.html
+- page
+- nested/page.html
+- nested/page
+- trailing slashes
+- query parameters
 ========================================== */
 
 async function findCachedNavigation(cache, url) {
@@ -133,6 +353,210 @@ async function findCachedNavigation(cache, url) {
 
     return null;
 }
+'@
+}
+
+function Get-ActivateHandlerBlock {
+    return @'
+/* ==========================================
+   ACTIVATE
+   Delete only old caches belonging to this project.
+   Never delete unrelated browser caches.
+========================================== */
+
+self.addEventListener("activate", event => {
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+
+        const projectCachePattern = new RegExp(
+            "^" + escapeRegExp(CACHE_PREFIX) + "-v\\d+\\.\\d+\\.\\d+(?:-(?:update|staging|backup))?$"
+        );
+
+        for (const key of keys) {
+            if (
+                projectCachePattern.test(key) &&
+                key !== CACHE_NAME
+            ) {
+                await caches.delete(key);
+            }
+        }
+
+        await self.clients.claim();
+    })());
+});
+'@
+}
+
+function Get-UniversalFetchHandlerBlock {
+    return @'
+/* ==========================================
+   FETCH
+   Universal offline handling for scope requests,
+   online-only folders, HTML navigations, and APIs.
+========================================== */
+
+self.addEventListener("fetch", event => {
+    const request = event.request;
+
+    if (request.method !== "GET") {
+        return;
+    }
+
+    const url = new URL(request.url);
+
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+
+    if (!isInsideScope(url)) {
+        return;
+    }
+
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const scopeURL = new URL(self.registration.scope);
+        const onlineOnly = isOnlineOnlyPath(url, scopeURL);
+
+        // Online-only folders always bypass cache and request fresh network data.
+        if (onlineOnly) {
+            try {
+                const networkResponse = await fetch(request.url, {
+                    method: "GET",
+                    cache: "no-store",
+                    credentials: request.credentials || "same-origin"
+                });
+
+                return networkResponse;
+            } catch (error) {
+                console.warn("Online-only network unavailable:", url.href, error);
+
+                if (request.mode === "navigate") {
+                    return await getOfflineResponse(cache);
+                }
+
+                if (isApiRequest(request, url, scopeURL)) {
+                    return createOfflineJsonResponse(
+                        "You are offline and this online-only endpoint requires an active connection."
+                    );
+                }
+
+                return createOfflineTextResponse(
+                    "You are offline and this online-only resource requires an active connection."
+                );
+            }
+        }
+
+        // Same-origin HTML navigation (top-level or iframe) within scope.
+        if (request.mode === "navigate") {
+            if (url.pathname === scopeURL.pathname) {
+                const indexResponse = await cache.match(appURL("index.html"));
+                if (indexResponse) {
+                    return indexResponse;
+                }
+            }
+
+            let cachedNav = await findCachedNavigation(cache, url);
+            if (cachedNav) {
+                return cachedNav;
+            }
+
+            cachedNav = await cache.match(request) || await cache.match(request, { ignoreSearch: true });
+            if (cachedNav) {
+                return cachedNav;
+            }
+
+            try {
+                return await fetch(request);
+            } catch (error) {
+                console.warn("Navigation network unavailable:", url.href, error);
+                return await getOfflineResponse(cache);
+            }
+        }
+
+        // Non-navigation requests within scope.
+        if (!isApiRequest(request, url, scopeURL)) {
+            let cachedAsset = await cache.match(request);
+            if (cachedAsset) {
+                return cachedAsset;
+            }
+
+            cachedAsset = await cache.match(request, { ignoreSearch: true });
+            if (cachedAsset) {
+                return cachedAsset;
+            }
+        }
+
+        try {
+            return await fetch(request);
+        } catch (error) {
+            console.warn("Network unavailable:", url.href, error);
+
+            if (isApiRequest(request, url, scopeURL)) {
+                return createOfflineJsonResponse(
+                    "You are offline and the requested API is unavailable."
+                );
+            }
+
+            return createOfflineTextResponse(
+                "You are offline and this file is not available in the cache."
+            );
+        }
+    })());
+});
+'@
+}
+
+function New-ServiceWorkerTemplate {
+    param(
+        [string]$CachePrefix,
+        [string]$Version,
+        [string]$AppFilesArray,
+        [string[]]$OnlineOnlyFolders
+    )
+
+    $cacheConstants = Get-CacheConstantsBlock -CachePrefix $CachePrefix -Version $Version
+    $onlineOnlyBlock = Get-OnlineOnlyConfigBlock -OnlineOnlyFolders $OnlineOnlyFolders
+    $offlineHelpers = Get-OfflineHelpersBlock
+    $activateHandler = Get-ActivateHandlerBlock
+    $fetchHandler = Get-UniversalFetchHandlerBlock
+
+    $rawTemplate = @'
+/* ==========================================
+   PROJECT SERVICE WORKER
+========================================== */
+
+__CACHE_CONSTANTS__
+
+/* ==========================================
+   ONLINE-ONLY FOLDERS
+========================================== */
+
+__ONLINE_ONLY_CONFIG__
+
+/* ==========================================
+   FILES TO CACHE (Relative paths)
+========================================== */
+
+__APP_FILES_ARRAY__
+
+/* ==========================================
+   URL HELPERS
+   Works at domain root or inside a subfolder.
+========================================== */
+
+function appURL(file) {
+    return new URL(file, self.registration.scope).href;
+}
+
+function isInsideScope(url) {
+    return url.href.startsWith(self.registration.scope);
+}
+
+/* ==========================================
+   UNIVERSAL OFFLINE & NAVIGATION HELPERS
+========================================== */
+
+__OFFLINE_HELPERS__
 
 function sendProgress(port, data) {
     if (!port) return;
@@ -170,31 +594,7 @@ self.addEventListener("install", event => {
     event.waitUntil(self.skipWaiting());
 });
 
-/* ==========================================
-   ACTIVATE
-   Delete only old Compendio caches.
-   Never delete unrelated browser caches.
-========================================== */
-
-self.addEventListener("activate", event => {
-    event.waitUntil((async () => {
-        const keys = await caches.keys();
-
-        const compendioCachePattern =
-            /^compendio-v\d+\.\d+\.\d+(?:-(?:update|staging|backup))?$/;
-
-        for (const key of keys) {
-            if (
-                compendioCachePattern.test(key) &&
-                key !== CACHE_NAME
-            ) {
-                await caches.delete(key);
-            }
-        }
-
-        await self.clients.claim();
-    })());
-});
+__ACTIVATE_HANDLER__
 
 /* ==========================================
    CACHE STATUS
@@ -645,121 +1045,189 @@ self.addEventListener("message", event => {
     })());
 });
 
-/* ==========================================
-   FETCH
-   Cache-first for files inside app scope.
-========================================== */
+__FETCH_HANDLER__
+'@
 
-self.addEventListener("fetch", event => {
-    const request = event.request;
+    $rendered = $rawTemplate.
+        Replace('__CACHE_CONSTANTS__', $cacheConstants).
+        Replace('__ONLINE_ONLY_CONFIG__', $onlineOnlyBlock).
+        Replace('__APP_FILES_ARRAY__', $AppFilesArray).
+        Replace('__OFFLINE_HELPERS__', $offlineHelpers).
+        Replace('__ACTIVATE_HANDLER__', $activateHandler).
+        Replace('__FETCH_HANDLER__', $fetchHandler)
 
-    if (request.method !== "GET") {
-        return;
+    return $rendered.Replace("`r`n", "`n").Replace("`n", "`r`n")
+}
+
+function Update-ExistingServiceWorker {
+    param(
+        [string]$ExistingContent,
+        [string]$CachePrefix,
+        [string]$Version,
+        [string]$AppFilesArray,
+        [string[]]$OnlineOnlyFolders
+    )
+
+    $normalized = $ExistingContent.Replace("`r`n", "`n")
+
+    $versionPattern = '(?m)^(?:const|let|var)\s+CACHE_(?:NAME|VERSION)\s*=\s*["''`][^"''`\r\n]*?v?(\d+)\.(\d+)\.(\d+)["''`]\s*;'
+    $versionMatch = [regex]::Match($normalized, $versionPattern)
+
+    if (-not $versionMatch.Success) {
+        throw 'Existing service-worker.js does not have a recognizable CACHE_NAME version (expected *-vX.Y.Z).'
     }
 
-    const url = new URL(request.url);
-
-    if (url.origin !== self.location.origin) {
-        return;
+    $arrayPattern = '(?s)const\s+APP_FILES\s*=\s*\[[\s\S]*?\n\];'
+    if (-not [regex]::IsMatch($normalized, $arrayPattern)) {
+        throw 'Could not find a recognizable APP_FILES array in service-worker.js.'
     }
 
-    if (!isInsideScope(url)) {
-        return;
+    $hasFetch = [regex]::IsMatch($normalized, 'self\.addEventListener\(\s*["'']fetch["'']')
+    $hasActivate = [regex]::IsMatch($normalized, 'self\.addEventListener\(\s*["'']activate["'']')
+    $hasCacheManager = ($normalized -match 'GET_CACHE_STATUS|FETCH_MISSING|CLEAR_CACHE_AND_FETCH_ALL|UPDATE_APP|getCacheStatus|rebuildCache|fetchMissingFiles')
+
+    if (-not ($hasFetch -and $hasActivate -and $hasCacheManager)) {
+        throw 'Existing service-worker.js structure is incomplete or unrecognized. Aborting before writing a partial update.'
     }
 
-    event.respondWith((async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const scopeURL = new URL(self.registration.scope);
+    $major = [int]$versionMatch.Groups[1].Value
+    $minor = [int]$versionMatch.Groups[2].Value
+    $patch = [int]$versionMatch.Groups[3].Value + 1
+    $nextVersion = "$major.$minor.$patch"
 
-        if (
-            request.mode === "navigate" &&
-            url.pathname === scopeURL.pathname
-        ) {
-            const indexResponse = await cache.match(
-                appURL("index.html")
-            );
+    $cacheConstantsBlock = (Get-CacheConstantsBlock -CachePrefix $CachePrefix -Version $nextVersion).Replace("`r`n", "`n")
+    $onlineOnlyBlock = (Get-OnlineOnlyConfigBlock -OnlineOnlyFolders $OnlineOnlyFolders).Replace("`r`n", "`n")
+    $offlineHelpersBlock = (Get-OfflineHelpersBlock).Replace("`r`n", "`n")
+    $activateHandlerBlock = (Get-ActivateHandlerBlock).Replace("`r`n", "`n")
+    $fetchHandlerBlock = (Get-UniversalFetchHandlerBlock).Replace("`r`n", "`n")
+    $cleanAppFilesArray = $AppFilesArray.Replace("`r`n", "`n")
 
-            if (indexResponse) {
-                return indexResponse;
-            }
-        }
+    $updated = $normalized
 
-        if (
-            request.mode === "navigate" &&
-            url.pathname.endsWith("/songbook-viewer.html")
-        ) {
-            const viewerResponse = await cache.match(
-                appURL("songbook-viewer.html")
-            );
+    # 1. Replace or insert cache constants block
+    $constantsSpanPattern = '(?s)(?:(?:const|let|var)\s+CACHE_PREFIX\s*=[^\n]*\n)?(?:(?:const|let|var)\s+CACHE_VERSION\s*=[^\n]*\n)?(?:const|let|var)\s+CACHE_NAME\s*=[^\n]*\n(?:(?:const|let|var)\s+UPDATE_CACHE_NAME\s*=[^\n]*\n)?(?:(?:const|let|var)\s+STAGING_CACHE_NAME\s*=[^\n]*\n)?(?:(?:const|let|var)\s+BACKUP_CACHE_NAME\s*=[^\n]*\n)?'
+    if ([regex]::IsMatch($updated, $constantsSpanPattern)) {
+        $updated = [regex]::Replace(
+            $updated,
+            $constantsSpanPattern,
+            [System.Text.RegularExpressions.MatchEvaluator]{
+                param($m)
+                return $cacheConstantsBlock + "`n"
+            },
+            1
+        )
+    }
+    else {
+        throw 'Failed to locate cache constants block in existing service-worker.js.'
+    }
 
-            if (viewerResponse) {
-                return viewerResponse;
-            }
-        }
+    # 2. Insert or update ONLINE_ONLY_FOLDERS
+    $onlineOnlyPattern = '(?m)^(?:const|let|var)\s+ONLINE_ONLY_FOLDERS\s*=\s*\[[^\n]*\];?'
+    if ([regex]::IsMatch($updated, $onlineOnlyPattern)) {
+        $updated = [regex]::Replace(
+            $updated,
+            $onlineOnlyPattern,
+            [System.Text.RegularExpressions.MatchEvaluator]{
+                param($m)
+                return $onlineOnlyBlock
+            },
+            1
+        )
+    }
+    elseif ([regex]::IsMatch($updated, $arrayPattern)) {
+        $updated = [regex]::Replace(
+            $updated,
+            $arrayPattern,
+            [System.Text.RegularExpressions.MatchEvaluator]{
+                param($m)
+                return $onlineOnlyBlock + "`n`n" + $m.Value
+            },
+            1
+        )
+    }
 
-        let cached = await cache.match(request);
+    # 3. Update APP_FILES
+    $updated = [regex]::Replace(
+        $updated,
+        $arrayPattern,
+        [System.Text.RegularExpressions.MatchEvaluator]{
+            param($m)
+            return $cleanAppFilesArray
+        },
+        1
+    )
 
-        if (cached) {
-            return cached;
-        }
+    # 4. Replace or insert offline & navigation helper functions
+    $helpersPattern = '(?s)(?:function\s+escapeRegExp\b[\s\S]*?)?(?:async\s+)?function\s+findCachedNavigation\s*\([\s\S]*?\n\}'
+    if ([regex]::IsMatch($updated, $helpersPattern)) {
+        $updated = [regex]::Replace(
+            $updated,
+            $helpersPattern,
+            [System.Text.RegularExpressions.MatchEvaluator]{
+                param($m)
+                return $offlineHelpersBlock
+            },
+            1
+        )
+    }
+    elseif ($updated -match 'function\s+sendProgress\s*\(') {
+        $updated = [regex]::Replace(
+            $updated,
+            '(?m)^function\s+sendProgress\s*\(',
+            [System.Text.RegularExpressions.MatchEvaluator]{
+                param($m)
+                return $offlineHelpersBlock + "`n`n" + $m.Value
+            },
+            1
+        )
+    }
+    else {
+        throw 'Could not locate navigation/helper anchor in existing service-worker.js.'
+    }
 
-        cached = await cache.match(request, {
-            ignoreSearch: true
-        });
+    # 5. Replace activate listener
+    $activatePattern = '(?s)(?:/\* =+\r?\n\s*ACTIVATE[\s\S]*?\*/\s*\n)?self\.addEventListener\(\s*["'']activate["'']\s*,[\s\S]*?\n\}\);\s*'
+    if ([regex]::IsMatch($updated, $activatePattern)) {
+        $updated = [regex]::Replace(
+            $updated,
+            $activatePattern,
+            [System.Text.RegularExpressions.MatchEvaluator]{
+                param($m)
+                return $activateHandlerBlock + "`n`n"
+            },
+            1
+        )
+    }
+    else {
+        throw 'Could not replace activate listener in existing service-worker.js.'
+    }
 
-        if (cached) {
-            return cached;
-        }
+    # 6. Replace fetch listener
+    $fetchPattern = '(?s)(?:/\* =+\r?\n\s*FETCH[\s\S]*?\*/\s*\n)?self\.addEventListener\(\s*["'']fetch["'']\s*,[\s\S]*?\n\}\);[\s\S]*$'
+    if ([regex]::IsMatch($updated, $fetchPattern)) {
+        $updated = [regex]::Replace(
+            $updated,
+            $fetchPattern,
+            [System.Text.RegularExpressions.MatchEvaluator]{
+                param($m)
+                return $fetchHandlerBlock + "`n"
+            },
+            1
+        )
+    }
+    else {
+        throw 'Could not replace fetch listener in existing service-worker.js.'
+    }
 
-        if (request.mode === "navigate") {
-            cached = await findCachedNavigation(
-                cache,
-                url
-            );
-
-            if (cached) {
-                return cached;
-            }
-        }
-
-        try {
-            return await fetch(request);
-        } catch (error) {
-            console.warn(
-                "Network unavailable:",
-                url.href
-            );
-
-            if (request.mode === "navigate") {
-                const fallback = await cache.match(
-                    appURL("index.html")
-                );
-
-                if (fallback) {
-                    return fallback;
-                }
-            }
-
-            return new Response(
-                "You are offline and this file is not available in the cache.",
-                {
-                    status: 503,
-                    statusText: "Offline",
-                    headers: {
-                        "Content-Type":
-                            "text/plain; charset=utf-8"
-                    }
-                }
-            );
-        }
-    })());
-});
-"@.Replace("`n", $nl)
+    return [PSCustomObject]@{
+        Version = $nextVersion
+        Content = ($updated.Replace("`n", "`r`n"))
+    }
 }
 
 try {
     # =========================================================
-    # 0. PROJECT LOCATION
+    # 0. PROJECT LOCATION & DYNAMIC CACHE PREFIX
     # =========================================================
 
     $basePath = $PSScriptRoot
@@ -768,24 +1236,38 @@ try {
         throw "Could not determine the project directory."
     }
 
+    $cachePrefix = Get-ProjectCachePrefix -ProjectPath $basePath
+    $offlineHtmlPath = Join-Path $basePath "offline.html"
     $serviceWorkerPath = Join-Path $basePath "service-worker.js"
     $backupPath = Join-Path $basePath "service-worker.js.bak"
     $tempPath = Join-Path $basePath "service-worker.tmp.js"
 
     # =========================================================
-    # 1. EXCLUDED FOLDERS, FILES, AND EXTENSIONS
+    # 1. ONLINE-ONLY FOLDERS & EXCLUDED FOLDERS / FILES / EXTENSIONS
     # =========================================================
 
-$excludedFolders = @(
+    $onlineOnlyFolders = @(
+        'net'
+    )
+
+    $excludedFolders = @(
         '.git',
         'node_modules',
         'android',
         'ios',
         '.gradle',
         '.idea',
-        '.vscode',
-        'net'
+        '.vscode'
     )
+
+    foreach ($onlineFolder in $onlineOnlyFolders) {
+        if (-not [string]::IsNullOrWhiteSpace($onlineFolder)) {
+            $cleanOnline = $onlineFolder.Trim().Trim('/').ToLowerInvariant()
+            if ($cleanOnline -notin $excludedFolders) {
+                $excludedFolders += $cleanOnline
+            }
+        }
+    }
 
     $excludedFiles = @(
         'service-worker.js',
@@ -805,6 +1287,21 @@ $excludedFolders = @(
     )
 
     # =========================================================
+    # 1B. ENSURE offline.html EXISTS WITHOUT OVERWRITING CUSTOM FILE
+    # =========================================================
+
+    $offlineCreated = $false
+    if (-not (Test-Path -LiteralPath $offlineHtmlPath -PathType Leaf)) {
+        $offlineHtmlContent = (New-DefaultOfflineHtml).Replace("`r`n", "`n").Replace("`n", "`r`n")
+        [System.IO.File]::WriteAllText(
+            $offlineHtmlPath,
+            $offlineHtmlContent,
+            [System.Text.UTF8Encoding]::new($false)
+        )
+        $offlineCreated = $true
+    }
+
+    # =========================================================
     # 2. SCAN ALL FILES IN FOLDER & SUBFOLDERS
     # =========================================================
 
@@ -821,7 +1318,7 @@ $excludedFolders = @(
             $folderExcluded = $false
 
             foreach ($part in $parts) {
-                if ($part -in $excludedFolders) {
+                if ($part.ToLowerInvariant() -in $excludedFolders) {
                     $folderExcluded = $true
                     break
                 }
@@ -837,6 +1334,10 @@ $excludedFolders = @(
         } |
         Sort-Object -Unique
     )
+
+    if ('offline.html' -notin $files) {
+        $files = @($files + 'offline.html') | Sort-Object -Unique
+    }
 
     if ($files.Count -eq 0) {
         throw 'No project files found to include in APP_FILES.'
@@ -855,58 +1356,32 @@ $excludedFolders = @(
     $appFilesArray = "const APP_FILES = [`r`n$entries`r`n];"
 
     # =========================================================
-    # 4. CREATE FROM SCRATCH OR INCREMENT EXISTING VERSION
+    # 4. CREATE FROM SCRATCH OR UPDATE EXISTING SERVICE WORKER
     # =========================================================
 
     $createdFromScratch = $false
     $backupCreated = $false
-    $versionPattern = 'const\s+CACHE_NAME\s*=\s*["'']compendio-v(\d+)\.(\d+)\.(\d+)["'']\s*;'
 
     if (-not (Test-Path -LiteralPath $serviceWorkerPath -PathType Leaf)) {
         $version = "1.0.0"
-        $content = New-ServiceWorkerTemplate -Version $version -AppFilesArray $appFilesArray
+        $content = New-ServiceWorkerTemplate `
+            -CachePrefix $cachePrefix `
+            -Version $version `
+            -AppFilesArray $appFilesArray `
+            -OnlineOnlyFolders $onlineOnlyFolders
         $createdFromScratch = $true
     }
     else {
-        $content = Get-Content -LiteralPath $serviceWorkerPath -Raw
-        $match = [regex]::Match($content, $versionPattern)
+        $existingContent = Get-Content -LiteralPath $serviceWorkerPath -Raw
+        $updateResult = Update-ExistingServiceWorker `
+            -ExistingContent $existingContent `
+            -CachePrefix $cachePrefix `
+            -Version "0.0.0" `
+            -AppFilesArray $appFilesArray `
+            -OnlineOnlyFolders $onlineOnlyFolders
 
-        if (-not $match.Success) {
-            throw 'Existing service-worker.js does not have a valid CACHE_NAME (expected: compendio-vX.Y.Z).'
-        }
-
-        $major = [int]$match.Groups[1].Value
-        $minor = [int]$match.Groups[2].Value
-        $patch = [int]$match.Groups[3].Value + 1
-
-        $version = "$major.$minor.$patch"
-        $newVersionLine = 'const CACHE_NAME = "compendio-v' + $version + '";'
-
-        $content = [regex]::Replace(
-            $content,
-            $versionPattern,
-            [System.Text.RegularExpressions.MatchEvaluator]{
-                param($m)
-                return $newVersionLine
-            },
-            1
-        )
-
-        $arrayPattern = 'const\s+APP_FILES\s*=\s*\[[\s\S]*?\r?\n\];'
-
-        if (-not [regex]::IsMatch($content, $arrayPattern)) {
-            throw 'Could not find the APP_FILES array in service-worker.js.'
-        }
-
-        $content = [regex]::Replace(
-            $content,
-            $arrayPattern,
-            [System.Text.RegularExpressions.MatchEvaluator]{
-                param($m)
-                return $appFilesArray
-            },
-            1
-        )
+        $version = $updateResult.Version
+        $content = $updateResult.Content
 
         Copy-Item -LiteralPath $serviceWorkerPath -Destination $backupPath -Force
         $backupCreated = $true
@@ -942,8 +1417,11 @@ $excludedFolders = @(
     Write-Host '==========================================' -ForegroundColor Green
     Write-Host ''
     Write-Host "Project directory : $basePath"
+    Write-Host "Cache prefix      : $cachePrefix"
     Write-Host "Mode              : $(if ($createdFromScratch) { 'Created from scratch' } else { 'Updated existing' })"
-    Write-Host "Cache version     : compendio-v$version"
+    Write-Host "Cache version     : $cachePrefix-v$version"
+    Write-Host "Online-only dirs  : $($onlineOnlyFolders -join ', ')"
+    Write-Host "offline.html      : $(if ($offlineCreated) { 'Created default offline.html' } else { 'Preserved existing offline.html' })"
     Write-Host "Files in APP_FILES: $($files.Count)"
     if ($backupCreated) {
         Write-Host "Backup created    : service-worker.js.bak"

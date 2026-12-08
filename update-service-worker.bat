@@ -1,9 +1,9 @@
 @echo off
 setlocal
-title Service Worker Generator & Updater
+title Service Worker Generator and Updater
 
 echo ==========================================
-echo   SERVICE WORKER GENERATOR / UPDATER
+echo   SERVICE WORKER GENERATOR - UPDATER
 echo ==========================================
 echo.
 

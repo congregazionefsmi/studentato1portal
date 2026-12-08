@@ -83,8 +83,10 @@
 
 
     function setProgress(current, total) {
-        const percentage = total > 0
-            ? Math.min(100, Math.round((current / total) * 100))
+        const safeTotal = Number.isFinite(total) && total > 0 ? total : 0;
+        const safeCurrent = Number.isFinite(current) && current > 0 ? current : 0;
+        const percentage = safeTotal > 0
+            ? Math.min(100, Math.round((safeCurrent / safeTotal) * 100))
             : 0;
 
         if (progressBar) {
@@ -101,7 +103,7 @@
 
         if (progressCount) {
             progressCount.textContent =
-                current + " / " + total + " file";
+                safeCurrent + " / " + safeTotal + " file";
         }
     }
 
@@ -136,14 +138,14 @@
 
 
     function setCurrentFile(file, isStatusText = false) {
-        if (currentFile) {
-            if (!file) {
-                currentFile.textContent = "Nessuna operazione in corso.";
-            } else if (isStatusText) {
-                currentFile.textContent = file;
-            } else {
-                currentFile.textContent = "File: " + file;
-            }
+        if (!currentFile) return;
+
+        if (!file) {
+            currentFile.textContent = "Nessuna operazione in corso.";
+        } else if (isStatusText) {
+            currentFile.textContent = file;
+        } else {
+            currentFile.textContent = "File: " + file;
         }
     }
 
@@ -373,7 +375,7 @@
        SERVICE WORKER REGISTRATION & UPDATE
     ====================================== */
 
-    function waitForWorkerState(worker, targetStates, timeoutMs = 4000) {
+    function waitForWorkerState(worker, targetStates, timeoutMs = 5000) {
         return new Promise(resolve => {
             if (!worker || targetStates.includes(worker.state)) {
                 resolve(worker ? worker.state : null);
@@ -402,6 +404,53 @@
         });
     }
 
+
+    function waitForControllerChange(timeoutMs = 3000) {
+        return new Promise(resolve => {
+            let settled = false;
+            const timer = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                navigator.serviceWorker.removeEventListener("controllerchange", onChange);
+                resolve(false);
+            }, timeoutMs);
+
+            function onChange() {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                navigator.serviceWorker.removeEventListener("controllerchange", onChange);
+                resolve(true);
+            }
+
+            navigator.serviceWorker.addEventListener("controllerchange", onChange);
+        });
+    }
+
+
+    async function resolveActiveWorker() {
+        registration =
+            (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || registration;
+
+        if (registration && registration.active) {
+            return registration.active;
+        }
+
+        const readyReg = await navigator.serviceWorker.ready;
+        registration = readyReg || registration;
+
+        if (registration && registration.active) {
+            return registration.active;
+        }
+
+        if (navigator.serviceWorker.controller) {
+            return navigator.serviceWorker.controller;
+        }
+
+        return null;
+    }
+
+
     async function registerServiceWorker() {
         if (!("serviceWorker" in navigator)) {
             throw new Error(
@@ -424,12 +473,9 @@
             { scope: SW_SCOPE }
         );
 
-        await navigator.serviceWorker.ready;
+        const activeWorker = await resolveActiveWorker();
 
-        registration =
-            (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || registration;
-
-        if (!registration || !registration.active) {
+        if (!activeWorker) {
             throw new Error(
                 "Il Service Worker non è ancora attivo. Ricarica la pagina."
             );
@@ -465,14 +511,14 @@
 
         if (!newWorker) {
             setCurrentFile(
-                "Nessun nuovo Service Worker rilevato; pertanto verrà utilizzato il Service Worker attivo per scaricare tutti i file.",
+                "Nessun nuovo Service Worker rilevato; verrà utilizzato il Service Worker attivo.",
                 true
             );
             return false;
         }
 
         setCurrentFile(
-            "Nuovo Service Worker rilevato; pertanto viene installato e attivato prima di scaricare tutti i file.",
+            "Nuovo Service Worker rilevato; installazione e attivazione in corso...",
             true
         );
         setMessage(
@@ -481,18 +527,20 @@
         );
 
         if (newWorker.state === "installing") {
-            await waitForWorkerState(newWorker, ["installed", "activated", "redundant"], 5000);
+            await waitForWorkerState(newWorker, ["installed", "activated", "redundant"], 6000);
         }
 
         const candidateWorker = registration.waiting || newWorker;
+        const controllerPromise = waitForControllerChange(3500);
 
         if (candidateWorker && candidateWorker.state === "installed") {
             const channel = new MessageChannel();
             candidateWorker.postMessage({ type: "SKIP_WAITING" }, [channel.port2]);
-            await waitForWorkerState(candidateWorker, ["activated", "redundant"], 4000);
+            await waitForWorkerState(candidateWorker, ["activated", "redundant"], 5000);
         }
 
-        await new Promise(resolve => setTimeout(resolve, 150));
+        await controllerPromise;
+
         registration =
             (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || registration;
 
@@ -501,7 +549,7 @@
         }
 
         setCurrentFile(
-            "Nuovo Service Worker attivato; pertanto ora viene avviato il download completo di tutti i file.",
+            "Nuovo Service Worker attivato; avvio operazione sulla cache...",
             true
         );
 
@@ -514,66 +562,66 @@
     ====================================== */
 
     function sendCommand(type, onProgress) {
-        return new Promise((resolve, reject) => {
-            const activeWorker = registration && registration.active;
+        return new Promise(async (resolve, reject) => {
+            try {
+                const activeWorker = await resolveActiveWorker();
 
-            if (!activeWorker) {
-                reject(
-                    new Error("Service Worker non attivo.")
-                );
-                return;
-            }
-
-            const channel = new MessageChannel();
-
-            let completed = false;
-
-            function finish(result) {
-                if (completed) return;
-
-                completed = true;
-                channel.port1.close();
-
-                resolve(result);
-            }
-
-            channel.port1.onmessage = event => {
-                const data = event.data || {};
-
-                if (data.type === "PROGRESS") {
-                    if (typeof onProgress === "function") {
-                        onProgress(data);
-                    }
-
+                if (!activeWorker) {
+                    reject(
+                        new Error("Service Worker non attivo.")
+                    );
                     return;
                 }
 
-                if (data.final === true) {
-                    finish(data);
+                const channel = new MessageChannel();
+                let completed = false;
+
+                function finish(result) {
+                    if (completed) return;
+
+                    completed = true;
+                    channel.port1.close();
+
+                    resolve(result);
                 }
-            };
 
-            channel.port1.onmessageerror = () => {
-                if (completed) return;
+                function fail(error) {
+                    if (completed) return;
 
-                completed = true;
-                channel.port1.close();
+                    completed = true;
+                    channel.port1.close();
 
-                reject(
-                    new Error(
-                        "Errore nella lettura della risposta del Service Worker."
-                    )
-                );
-            };
+                    reject(error);
+                }
 
-            try {
+                channel.port1.onmessage = event => {
+                    const data = event.data || {};
+
+                    if (data.type === "PROGRESS") {
+                        if (typeof onProgress === "function") {
+                            onProgress(data);
+                        }
+                        return;
+                    }
+
+                    if (data.final === true) {
+                        finish(data);
+                    }
+                };
+
+                channel.port1.onmessageerror = () => {
+                    fail(
+                        new Error(
+                            "Errore nella lettura della risposta del Service Worker."
+                        )
+                    );
+                };
+
                 activeWorker.postMessage(
                     { type },
                     [channel.port2]
                 );
             } catch (error) {
-                completed = true;
-                channel.port1.close();
                 reject(error);
             }
         });
@@ -589,9 +637,9 @@
             "GET_CACHE_STATUS"
         );
 
-        if (!result.success) {
+        if (!result || !result.success) {
             throw new Error(
-                result.error || "Verifica della cache non riuscita."
+                (result && result.error) || "Verifica della cache non riuscita."
             );
         }
 
@@ -622,9 +670,9 @@
         if (!startOperation("Verifica cache")) return;
 
         try {
-            setMessage("Controllo dei file presenti nella cache...");
-
+            setMessage("Controllo dei file presenti nella cache...", "info");
             setPhase("Verifica cache", "Controllo file");
+            setCurrentFile("Interrogazione stato cache al Service Worker...", true);
 
             const result = await refreshFileStatus();
 
@@ -632,6 +680,11 @@
             if (failedCount) failedCount.textContent = "0";
 
             showErrors([]);
+
+            setCurrentFile(
+                "Controllati " + (result.total || 0) + " file (" + (result.cached || 0) + " presenti, " + (result.missing || 0) + " mancanti).",
+                true
+            );
 
             setMessage(
                 "Verifica completata: " +
@@ -644,10 +697,12 @@
             setPhase("Verifica completata", "Completato");
 
         } catch (error) {
+            setCurrentFile("Verifica interrotta per errore.", true);
             setMessage(
                 "Errore durante la verifica: " + error.message,
                 "error"
             );
+            setPhase("Errore verifica", "Errore");
         } finally {
             finishOperation();
         }
@@ -662,14 +717,14 @@
         if (!startOperation("Download file mancanti")) return;
 
         try {
-            setMessage("Download dei file mancanti in corso...");
-
-            setPhase("Download", "Preparazione");
+            setMessage("Download dei file mancanti in corso...", "info");
+            setPhase("Download file mancanti", "Preparazione");
+            setCurrentFile("Avvio controllo file mancanti...", true);
 
             const result = await sendCommand(
                 "FETCH_MISSING",
                 data => {
-                    if (data.total) {
+                    if (typeof data.total === "number") {
                         setProgress(
                             data.current || 0,
                             data.total
@@ -677,7 +732,7 @@
                     }
 
                     if (data.file) {
-                        setCurrentFile(data.file);
+                        setCurrentFile(data.file, false);
                     }
 
                     if (progressTitle) {
@@ -706,6 +761,11 @@
                 failedCount.textContent = lastFailedCount;
             }
 
+            setCurrentFile(
+                "Completato: " + (result.downloaded || 0) + " scaricati, " + (result.alreadyCached || 0) + " già in cache.",
+                true
+            );
+
             if (result.success) {
                 setMessage(
                     "Download completato. " +
@@ -725,10 +785,12 @@
             setPhase("Download completato", "Completato");
 
         } catch (error) {
+            setCurrentFile("Download interrotto per errore.", true);
             setMessage(
                 "Download non riuscito: " + error.message,
                 "error"
             );
+            setPhase("Errore download", "Errore");
         } finally {
             finishOperation();
         }
@@ -759,6 +821,8 @@
         );
 
         if (!confirmed) {
+            setCurrentFile("Operazione annullata dall'utente.", true);
+            setMessage("Ricostruzione cache annullata.", "info");
             finishOperation();
             return;
         }
@@ -766,9 +830,13 @@
         let workerUpdated = false;
 
         try {
-            setMessage("Preparazione della ricostruzione della cache...");
+            setMessage("Preparazione della ricostruzione della cache...", "info");
+            setCurrentFile("Preparazione ricostruzione cache...", true);
 
             workerUpdated = await activateNewServiceWorkerIfAvailable();
+
+            setPhase("Download di tutti i file", "Download");
+            setCurrentFile("Avvio download completo in cache di staging...", true);
 
             const result = await sendCommand(
                 "CLEAR_CACHE_AND_FETCH_ALL",
@@ -779,7 +847,7 @@
                             "Download"
                         );
 
-                        if (data.total) {
+                        if (typeof data.total === "number") {
                             setProgress(
                                 data.current || 0,
                                 data.total
@@ -787,7 +855,7 @@
                         }
 
                         if (data.file) {
-                            setCurrentFile(data.file);
+                            setCurrentFile(data.file, false);
                         }
                     }
 
@@ -797,8 +865,11 @@
                             "Salvataggio"
                         );
 
+                        setCurrentFile("Salvataggio cache esistente di backup...", true);
+
                         setMessage(
-                            "Salvataggio della cache esistente..."
+                            "Salvataggio della cache esistente...",
+                            "info"
                         );
                     }
 
@@ -808,7 +879,7 @@
                             "Sostituzione"
                         );
 
-                        if (data.total) {
+                        if (typeof data.total === "number") {
                             setProgress(
                                 data.current || 0,
                                 data.total
@@ -816,7 +887,7 @@
                         }
 
                         if (data.file) {
-                            setCurrentFile(data.file);
+                            setCurrentFile(data.file, false);
                         }
                     }
 
@@ -826,8 +897,11 @@
                             "Rollback"
                         );
 
+                        setCurrentFile("Ripristino cache precedente dal backup...", true);
+
                         setMessage(
-                            "Errore nella sostituzione. Ripristino della cache precedente..."
+                            "Errore nella sostituzione. Ripristino della cache precedente...",
+                            "warning"
                         );
                     }
                 }
@@ -850,7 +924,7 @@
                 );
 
                 setPhase("Cache completata", "Completato");
-                setCurrentFile(null);
+                setCurrentFile("Tutti i file aggiornati con successo.", true);
 
                 if (workerUpdated) {
                     setMessage(
@@ -880,7 +954,9 @@
                     message += " Il backup è stato conservato.";
                 }
 
+                setCurrentFile("Ricostruzione terminata con errori.", true);
                 setMessage(message, "error");
+                setPhase("Errore ricostruzione", "Errore");
             }
 
             await refreshFileStatus();
@@ -890,10 +966,12 @@
             }
 
         } catch (error) {
+            setCurrentFile("Operazione interrotta per errore.", true);
             setMessage(
                 "Operazione non riuscita: " + error.message,
                 "error"
             );
+            setPhase("Errore operazione", "Errore");
         } finally {
             finishOperation();
         }
@@ -908,7 +986,9 @@
         if (!startOperation("Elenco dei file")) return;
 
         try {
-            setMessage("Caricamento dell'elenco dei file...");
+            setMessage("Caricamento dell'elenco dei file...", "info");
+            setPhase("Elenco dei file", "Caricamento");
+            setCurrentFile("Lettura elenco file dalla cache...", true);
 
             const result = await refreshFileStatus();
 
@@ -918,6 +998,11 @@
 
             setFileFilter("all");
             setSectionFilter("all");
+
+            setCurrentFile(
+                "Elenco pronto: " + (result.total || 0) + " file.",
+                true
+            );
 
             setMessage(
                 "Elenco caricato: " +
@@ -930,10 +1015,12 @@
             setPhase("Elenco caricato", "Completato");
 
         } catch (error) {
+            setCurrentFile("Errore nel caricamento dell'elenco.", true);
             setMessage(
                 "Impossibile caricare i file: " + error.message,
                 "error"
             );
+            setPhase("Errore elenco", "Errore");
         } finally {
             finishOperation();
         }
@@ -1108,9 +1195,16 @@
         }
 
         try {
+            setCurrentFile("Registrazione e attivazione del Service Worker...", true);
             await registerServiceWorker();
 
+            setCurrentFile("Lettura stato iniziale della cache...", true);
             const result = await refreshFileStatus();
+
+            setCurrentFile(
+                "Pronto: " + (result.cached || 0) + " in cache su " + (result.total || 0) + " file.",
+                true
+            );
 
             setMessage(
                 "Sistema pronto. " +
@@ -1141,6 +1235,7 @@
                 workerStatus.textContent = "Errore";
             }
 
+            setCurrentFile("Errore durante l'inizializzazione.", true);
             setMessage(
                 "Inizializzazione non riuscita: " + error.message,
                 "error"

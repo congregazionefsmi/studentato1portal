@@ -506,175 +506,8 @@ self.addEventListener("fetch", event => {
 '@
 }
 
-function New-ServiceWorkerTemplate {
-    param(
-        [string]$CachePrefix,
-        [string]$Version,
-        [string]$AppFilesArray,
-        [string[]]$OnlineOnlyFolders
-    )
-
-    $cacheConstants = Get-CacheConstantsBlock -CachePrefix $CachePrefix -Version $Version
-    $onlineOnlyBlock = Get-OnlineOnlyConfigBlock -OnlineOnlyFolders $OnlineOnlyFolders
-    $offlineHelpers = Get-OfflineHelpersBlock
-    $activateHandler = Get-ActivateHandlerBlock
-    $fetchHandler = Get-UniversalFetchHandlerBlock
-
-    $rawTemplate = @'
-/* ==========================================
-   PROJECT SERVICE WORKER
-========================================== */
-
-__CACHE_CONSTANTS__
-
-/* ==========================================
-   ONLINE-ONLY FOLDERS
-========================================== */
-
-__ONLINE_ONLY_CONFIG__
-
-/* ==========================================
-   FILES TO CACHE (Relative paths)
-========================================== */
-
-__APP_FILES_ARRAY__
-
-/* ==========================================
-   URL HELPERS
-   Works at domain root or inside a subfolder.
-========================================== */
-
-function appURL(file) {
-    return new URL(file, self.registration.scope).href;
-}
-
-function isInsideScope(url) {
-    return url.href.startsWith(self.registration.scope);
-}
-
-/* ==========================================
-   UNIVERSAL OFFLINE & NAVIGATION HELPERS
-========================================== */
-
-__OFFLINE_HELPERS__
-
-function sendProgress(port, data) {
-    if (!port) return;
-
-    try {
-        port.postMessage({
-            type: "PROGRESS",
-            ...data
-        });
-    } catch (error) {
-        console.error("Could not send progress:", error);
-    }
-}
-
-function sendFinal(port, data) {
-    if (!port) return;
-
-    try {
-        port.postMessage({
-            final: true,
-            ...data
-        });
-    } catch (error) {
-        console.error("Could not send final response:", error);
-    }
-}
-
-/* ==========================================
-   INSTALL
-   Do not download files automatically.
-   Cache Manager controls the download.
-========================================== */
-
-self.addEventListener("install", event => {
-    event.waitUntil(self.skipWaiting());
-});
-
-__ACTIVATE_HANDLER__
-
-/* ==========================================
-   CACHE STATUS
-========================================== */
-
-async function getCacheStatus() {
-    const cache = await caches.open(CACHE_NAME);
-
-    const files = [];
-    let cachedCount = 0;
-
-    for (const file of APP_FILES) {
-        const url = appURL(file);
-        const response = await cache.match(url);
-
-        const isCached = !!response;
-
-        if (isCached) {
-            cachedCount++;
-        }
-
-        files.push({
-            file,
-            cached: isCached
-        });
-    }
-
-    return {
-        success: true,
-        total: APP_FILES.length,
-        cached: cachedCount,
-        missing: APP_FILES.length - cachedCount,
-        files
-    };
-}
-
-/* ==========================================
-   DOWNLOAD ONE FILE
-   Normalize HTTP response before caching.
-========================================== */
-
-async function downloadFile(file, cache) {
-    const url = appURL(file);
-
-    const response = await fetch(url, {
-        method: "GET",
-        cache: "no-store",
-        credentials: "same-origin"
-    });
-
-    if (!response.ok) {
-        throw new Error(
-            "HTTP " + response.status + " - " + file
-        );
-    }
-
-    if (response.type === "opaque") {
-        throw new Error("Opaque response - " + file);
-    }
-
-    const headers = new Headers(response.headers);
-
-    headers.delete("content-encoding");
-    headers.delete("content-length");
-    headers.delete("transfer-encoding");
-
-    const cleanResponse = new Response(
-        response.body,
-        {
-            status: response.status,
-            statusText: response.statusText,
-            headers: headers
-        }
-    );
-
-    await cache.put(url, cleanResponse);
-
-    return true;
-}
-
+function Get-CacheManagerAndMessageBlock {
+    return @'
 /* ==========================================
    FETCH MISSING FILES
    Existing cached files are preserved.
@@ -1044,6 +877,180 @@ self.addEventListener("message", event => {
         }
     })());
 });
+'@
+}
+
+function New-ServiceWorkerTemplate {
+    param(
+        [string]$CachePrefix,
+        [string]$Version,
+        [string]$AppFilesArray,
+        [string[]]$OnlineOnlyFolders
+    )
+
+    $cacheConstants = Get-CacheConstantsBlock -CachePrefix $CachePrefix -Version $Version
+    $onlineOnlyBlock = Get-OnlineOnlyConfigBlock -OnlineOnlyFolders $OnlineOnlyFolders
+    $offlineHelpers = Get-OfflineHelpersBlock
+    $activateHandler = Get-ActivateHandlerBlock
+    $fetchHandler = Get-UniversalFetchHandlerBlock
+    $cacheManagerAndMessage = Get-CacheManagerAndMessageBlock
+
+    $rawTemplate = @'
+/* ==========================================
+   PROJECT SERVICE WORKER
+========================================== */
+
+__CACHE_CONSTANTS__
+
+/* ==========================================
+   ONLINE-ONLY FOLDERS
+========================================== */
+
+__ONLINE_ONLY_CONFIG__
+
+/* ==========================================
+   FILES TO CACHE (Relative paths)
+========================================== */
+
+__APP_FILES_ARRAY__
+
+/* ==========================================
+   URL HELPERS
+   Works at domain root or inside a subfolder.
+========================================== */
+
+function appURL(file) {
+    return new URL(file, self.registration.scope).href;
+}
+
+function isInsideScope(url) {
+    return url.href.startsWith(self.registration.scope);
+}
+
+/* ==========================================
+   UNIVERSAL OFFLINE & NAVIGATION HELPERS
+========================================== */
+
+__OFFLINE_HELPERS__
+
+function sendProgress(port, data) {
+    if (!port) return;
+
+    try {
+        port.postMessage({
+            type: "PROGRESS",
+            ...data
+        });
+    } catch (error) {
+        console.error("Could not send progress:", error);
+    }
+}
+
+function sendFinal(port, data) {
+    if (!port) return;
+
+    try {
+        port.postMessage({
+            final: true,
+            ...data
+        });
+    } catch (error) {
+        console.error("Could not send final response:", error);
+    }
+}
+
+/* ==========================================
+   INSTALL
+   Do not download files automatically.
+   Cache Manager controls the download.
+========================================== */
+
+self.addEventListener("install", event => {
+    event.waitUntil(self.skipWaiting());
+});
+
+__ACTIVATE_HANDLER__
+
+/* ==========================================
+   CACHE STATUS
+========================================== */
+
+async function getCacheStatus() {
+    const cache = await caches.open(CACHE_NAME);
+
+    const files = [];
+    let cachedCount = 0;
+
+    for (const file of APP_FILES) {
+        const url = appURL(file);
+        const response = await cache.match(url);
+
+        const isCached = !!response;
+
+        if (isCached) {
+            cachedCount++;
+        }
+
+        files.push({
+            file,
+            cached: isCached
+        });
+    }
+
+    return {
+        success: true,
+        total: APP_FILES.length,
+        cached: cachedCount,
+        missing: APP_FILES.length - cachedCount,
+        files
+    };
+}
+
+/* ==========================================
+   DOWNLOAD ONE FILE
+   Normalize HTTP response before caching.
+========================================== */
+
+async function downloadFile(file, cache) {
+    const url = appURL(file);
+
+    const response = await fetch(url, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            "HTTP " + response.status + " - " + file
+        );
+    }
+
+    if (response.type === "opaque") {
+        throw new Error("Opaque response - " + file);
+    }
+
+    const headers = new Headers(response.headers);
+
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    headers.delete("transfer-encoding");
+
+    const cleanResponse = new Response(
+        response.body,
+        {
+            status: response.status,
+            statusText: response.statusText,
+            headers: headers
+        }
+    );
+
+    await cache.put(url, cleanResponse);
+
+    return true;
+}
+
+__CACHE_MANAGER_AND_MESSAGE__
 
 __FETCH_HANDLER__
 '@
@@ -1054,6 +1061,7 @@ __FETCH_HANDLER__
         Replace('__APP_FILES_ARRAY__', $AppFilesArray).
         Replace('__OFFLINE_HELPERS__', $offlineHelpers).
         Replace('__ACTIVATE_HANDLER__', $activateHandler).
+        Replace('__CACHE_MANAGER_AND_MESSAGE__', $cacheManagerAndMessage).
         Replace('__FETCH_HANDLER__', $fetchHandler)
 
     return $rendered.Replace("`r`n", "`n").Replace("`n", "`r`n")
@@ -1100,11 +1108,12 @@ function Update-ExistingServiceWorker {
     $offlineHelpersBlock = (Get-OfflineHelpersBlock).Replace("`r`n", "`n")
     $activateHandlerBlock = (Get-ActivateHandlerBlock).Replace("`r`n", "`n")
     $fetchHandlerBlock = (Get-UniversalFetchHandlerBlock).Replace("`r`n", "`n")
+    $cacheManagerAndMessageBlock = (Get-CacheManagerAndMessageBlock).Replace("`r`n", "`n")
     $cleanAppFilesArray = $AppFilesArray.Replace("`r`n", "`n")
 
     $updated = $normalized
 
-    # 1. Replace or insert cache constants block
+    # 1. Replace cache constants block
     $constantsSpanPattern = '(?s)(?:(?:const|let|var)\s+CACHE_PREFIX\s*=[^\n]*\n)?(?:(?:const|let|var)\s+CACHE_VERSION\s*=[^\n]*\n)?(?:const|let|var)\s+CACHE_NAME\s*=[^\n]*\n(?:(?:const|let|var)\s+UPDATE_CACHE_NAME\s*=[^\n]*\n)?(?:(?:const|let|var)\s+STAGING_CACHE_NAME\s*=[^\n]*\n)?(?:(?:const|let|var)\s+BACKUP_CACHE_NAME\s*=[^\n]*\n)?'
     if ([regex]::IsMatch($updated, $constantsSpanPattern)) {
         $updated = [regex]::Replace(
@@ -1186,7 +1195,7 @@ function Update-ExistingServiceWorker {
     }
 
     # 5. Replace activate listener
-    $activatePattern = '(?s)(?:/\* =+\r?\n\s*ACTIVATE[\s\S]*?\*/\s*\n)?self\.addEventListener\(\s*["'']activate["'']\s*,[\s\S]*?\n\}\);\s*'
+    $activatePattern = '(?s)(?:/\* =+\n\s*ACTIVATE[\s\S]*?\*/\s*\n)?self\.addEventListener\(\s*["'']activate["'']\s*,[\s\S]*?\n\}\);\s*'
     if ([regex]::IsMatch($updated, $activatePattern)) {
         $updated = [regex]::Replace(
             $updated,
@@ -1202,21 +1211,28 @@ function Update-ExistingServiceWorker {
         throw 'Could not replace activate listener in existing service-worker.js.'
     }
 
-    # 6. Replace fetch listener
-    $fetchPattern = '(?s)(?:/\* =+\r?\n\s*FETCH[\s\S]*?\*/\s*\n)?self\.addEventListener\(\s*["'']fetch["'']\s*,[\s\S]*?\n\}\);[\s\S]*$'
+    # 6. Replace fetch listener WITHOUT eating trailing message handler or functions
+    $fetchPattern = '(?s)(?:/\* =+\n\s*FETCH[\s\S]*?\*/\s*\n)?self\.addEventListener\(\s*["'']fetch["'']\s*,[\s\S]*?\n\}\);'
     if ([regex]::IsMatch($updated, $fetchPattern)) {
         $updated = [regex]::Replace(
             $updated,
             $fetchPattern,
             [System.Text.RegularExpressions.MatchEvaluator]{
                 param($m)
-                return $fetchHandlerBlock + "`n"
+                return $fetchHandlerBlock
             },
             1
         )
     }
     else {
         throw 'Could not replace fetch listener in existing service-worker.js.'
+    }
+
+    # 7. Ensure cache-manager helpers and message listener exist after update
+    $hasMessageAfterUpdate = [regex]::IsMatch($updated, 'self\.addEventListener\(\s*["'']message["'']')
+    $hasRebuildAfterUpdate = ($updated -match 'async\s+function\s+rebuildCache\s*\(')
+    if (-not ($hasMessageAfterUpdate -and $hasRebuildAfterUpdate)) {
+        $updated = $updated.TrimEnd() + "`n`n" + $cacheManagerAndMessageBlock + "`n"
     }
 
     return [PSCustomObject]@{

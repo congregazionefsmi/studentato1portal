@@ -498,7 +498,11 @@
             true
         );
 
-        await registration.update();
+        try {
+            await registration.update();
+        } catch (updateError) {
+            console.warn("Service Worker update check failed:", updateError);
+        }
 
         let newWorker = registration.installing || registration.waiting;
 
@@ -506,7 +510,7 @@
             await new Promise(resolve => setTimeout(resolve, 350));
             registration =
                 (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || registration;
-            newWorker = registration.installing || registration.waiting;
+            newWorker = registration && (registration.installing || registration.waiting);
         }
 
         if (!newWorker) {
@@ -530,7 +534,7 @@
             await waitForWorkerState(newWorker, ["installed", "activated", "redundant"], 6000);
         }
 
-        const candidateWorker = registration.waiting || newWorker;
+        const candidateWorker = (registration && registration.waiting) || newWorker;
         const controllerPromise = waitForControllerChange(3500);
 
         if (candidateWorker && candidateWorker.state === "installed") {
@@ -562,68 +566,66 @@
     ====================================== */
 
     function sendCommand(type, onProgress) {
-        return new Promise(async (resolve, reject) => {
-            try {
-                const activeWorker = await resolveActiveWorker();
+        return new Promise((resolve, reject) => {
+            let settled = false;
 
-                if (!activeWorker) {
-                    reject(
-                        new Error("Service Worker non attivo.")
-                    );
-                    return;
-                }
+            function fail(error) {
+                if (settled) return;
+                settled = true;
+                reject(error);
+            }
 
-                const channel = new MessageChannel();
-                let completed = false;
-
-                function finish(result) {
-                    if (completed) return;
-
-                    completed = true;
-                    channel.port1.close();
-
-                    resolve(result);
-                }
-
-                function fail(error) {
-                    if (completed) return;
-
-                    completed = true;
-                    channel.port1.close();
-
-                    reject(error);
-                }
-
-                channel.port1.onmessage = event => {
-                    const data = event.data || {};
-
-                    if (data.type === "PROGRESS") {
-                        if (typeof onProgress === "function") {
-                            onProgress(data);
-                        }
+            resolveActiveWorker()
+                .then(activeWorker => {
+                    if (!activeWorker) {
+                        fail(new Error("Service Worker non attivo."));
                         return;
                     }
 
-                    if (data.final === true) {
-                        finish(data);
+                    const channel = new MessageChannel();
+
+                    function cleanupAndFinish(result) {
+                        if (settled) return;
+                        settled = true;
+                        channel.port1.close();
+                        resolve(result);
                     }
-                };
 
-                channel.port1.onmessageerror = () => {
-                    fail(
-                        new Error(
-                            "Errore nella lettura della risposta del Service Worker."
-                        )
-                    );
-                };
+                    function cleanupAndFail(error) {
+                        if (settled) return;
+                        settled = true;
+                        channel.port1.close();
+                        reject(error);
+                    }
 
-                activeWorker.postMessage(
-                    { type },
-                    [channel.port2]
-                );
-            } catch (error) {
-                reject(error);
-            }
+                    channel.port1.onmessage = event => {
+                        const data = event.data || {};
+
+                        if (data.type === "PROGRESS") {
+                            if (typeof onProgress === "function") {
+                                onProgress(data);
+                            }
+                            return;
+                        }
+
+                        if (data.final === true) {
+                            cleanupAndFinish(data);
+                        }
+                    };
+
+                    channel.port1.onmessageerror = () => {
+                        cleanupAndFail(
+                            new Error("Errore nella lettura della risposta del Service Worker.")
+                        );
+                    };
+
+                    try {
+                        activeWorker.postMessage({ type }, [channel.port2]);
+                    } catch (postError) {
+                        cleanupAndFail(postError);
+                    }
+                })
+                .catch(fail);
         });
     }
 

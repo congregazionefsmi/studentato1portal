@@ -3,7 +3,7 @@
 ========================================== */
 
 const CACHE_PREFIX = "studentato1portal";
-const CACHE_VERSION = "2.0.8";
+const CACHE_VERSION = "2.0.12";
 const CACHE_NAME = CACHE_PREFIX + "-v" + CACHE_VERSION;
 const UPDATE_CACHE_NAME = CACHE_NAME + "-update";
 const STAGING_CACHE_NAME = CACHE_NAME + "-staging";
@@ -1173,6 +1173,376 @@ self.addEventListener("fetch", event => {
             return createOfflineTextResponse(
                 "You are offline and this file is not available in the cache."
             );
+        }
+    })());
+});
+
+/* ==========================================
+   FETCH MISSING FILES
+   Existing cached files are preserved.
+========================================== */
+
+async function fetchMissingFiles(port) {
+    const mainCache = await caches.open(CACHE_NAME);
+
+    let downloaded = 0;
+    let alreadyCached = 0;
+    const errors = [];
+
+    const total = APP_FILES.length;
+
+    for (let i = 0; i < total; i++) {
+        const file = APP_FILES[i];
+        const url = appURL(file);
+
+        const existing = await mainCache.match(url);
+
+        if (existing) {
+            alreadyCached++;
+
+            sendProgress(port, {
+                operation: "FETCH_MISSING",
+                current: i + 1,
+                total,
+                file,
+                status: "cached",
+                downloaded,
+                alreadyCached,
+                failed: errors.length
+            });
+
+            continue;
+        }
+
+        try {
+            await downloadFile(file, mainCache);
+            downloaded++;
+
+            sendProgress(port, {
+                operation: "FETCH_MISSING",
+                current: i + 1,
+                total,
+                file,
+                status: "downloaded",
+                downloaded,
+                alreadyCached,
+                failed: errors.length
+            });
+        } catch (error) {
+            console.error("Download failed:", file, error);
+
+            errors.push({
+                file,
+                error: error.message
+            });
+
+            sendProgress(port, {
+                operation: "FETCH_MISSING",
+                current: i + 1,
+                total,
+                file,
+                status: "failed",
+                error: error.message,
+                downloaded,
+                alreadyCached,
+                failed: errors.length
+            });
+        }
+    }
+
+    return {
+        success: errors.length === 0,
+        total,
+        downloaded,
+        alreadyCached,
+        failed: errors.length,
+        errors
+    };
+}
+
+/* ==========================================
+   BACK UP MAIN CACHE
+========================================== */
+
+async function backupMainCache() {
+    await caches.delete(BACKUP_CACHE_NAME);
+
+    const backup = await caches.open(BACKUP_CACHE_NAME);
+    const main = await caches.open(CACHE_NAME);
+
+    const requests = await main.keys();
+
+    try {
+        for (const request of requests) {
+            const response = await main.match(request);
+
+            if (!response) {
+                throw new Error(
+                    "Could not read existing cache entry: " + request.url
+                );
+            }
+
+            await backup.put(request, response.clone());
+        }
+    } catch (error) {
+        await caches.delete(BACKUP_CACHE_NAME);
+        throw error;
+    }
+
+    return requests.length;
+}
+
+/* ==========================================
+   RESTORE MAIN CACHE FROM BACKUP
+========================================== */
+
+async function restoreMainCache() {
+    const backup = await caches.open(BACKUP_CACHE_NAME);
+    const backupRequests = await backup.keys();
+
+    await caches.delete(CACHE_NAME);
+
+    const main = await caches.open(CACHE_NAME);
+
+    for (const request of backupRequests) {
+        const response = await backup.match(request);
+
+        if (!response) {
+            throw new Error(
+                "Could not restore cache entry: " + request.url
+            );
+        }
+
+        await main.put(request, response.clone());
+    }
+
+    return backupRequests.length;
+}
+
+/* ==========================================
+   REBUILD CACHE
+========================================== */
+
+async function rebuildCache(port) {
+    await caches.delete(STAGING_CACHE_NAME);
+
+    const staging = await caches.open(STAGING_CACHE_NAME);
+
+    const total = APP_FILES.length;
+    const errors = [];
+
+    for (let i = 0; i < total; i++) {
+        const file = APP_FILES[i];
+
+        try {
+            await downloadFile(file, staging);
+
+            sendProgress(port, {
+                operation: "CLEAR_CACHE_AND_FETCH_ALL",
+                phase: "downloading",
+                current: i + 1,
+                total,
+                file,
+                status: "downloaded",
+                failed: errors.length
+            });
+        } catch (error) {
+            console.error("Staging download failed:", file, error);
+
+            errors.push({
+                file,
+                error: error.message
+            });
+
+            sendProgress(port, {
+                operation: "CLEAR_CACHE_AND_FETCH_ALL",
+                phase: "downloading",
+                current: i + 1,
+                total,
+                file,
+                status: "failed",
+                error: error.message,
+                failed: errors.length
+            });
+        }
+    }
+
+    if (errors.length > 0) {
+        await caches.delete(STAGING_CACHE_NAME);
+
+        return {
+            success: false,
+            stage: "download",
+            message: "Some files could not be downloaded. Existing cache was preserved.",
+            total,
+            downloaded: total - errors.length,
+            failed: errors.length,
+            errors
+        };
+    }
+
+    sendProgress(port, {
+        operation: "CLEAR_CACHE_AND_FETCH_ALL",
+        phase: "backup",
+        message: "Backing up existing cache..."
+    });
+
+    try {
+        await backupMainCache();
+    } catch (error) {
+        await caches.delete(STAGING_CACHE_NAME);
+
+        return {
+            success: false,
+            stage: "backup",
+            message: "Backup failed. Existing cache was not replaced.",
+            error: error.message
+        };
+    }
+
+    try {
+        sendProgress(port, {
+            operation: "CLEAR_CACHE_AND_FETCH_ALL",
+            phase: "replacing",
+            message: "Replacing existing cache..."
+        });
+
+        await caches.delete(CACHE_NAME);
+
+        const main = await caches.open(CACHE_NAME);
+        const stagingRequests = await staging.keys();
+
+        for (let i = 0; i < stagingRequests.length; i++) {
+            const request = stagingRequests[i];
+            const response = await staging.match(request);
+
+            if (!response) {
+                throw new Error(
+                    "Staged file could not be read: " + request.url
+                );
+            }
+
+            await main.put(request, response.clone());
+
+            sendProgress(port, {
+                operation: "CLEAR_CACHE_AND_FETCH_ALL",
+                phase: "replacing",
+                current: i + 1,
+                total: stagingRequests.length,
+                file: request.url,
+                status: "copied"
+            });
+        }
+
+        const verification = await getCacheStatus();
+
+        if (verification.missing > 0) {
+            throw new Error(
+                verification.missing +
+                " files are missing after cache replacement."
+            );
+        }
+
+        await caches.delete(STAGING_CACHE_NAME);
+        await caches.delete(BACKUP_CACHE_NAME);
+
+        return {
+            success: true,
+            total,
+            downloaded: total,
+            cached: verification.cached,
+            message: "All files were downloaded and cached successfully."
+        };
+    } catch (error) {
+        console.error("Cache replacement failed:", error);
+
+        try {
+            sendProgress(port, {
+                operation: "CLEAR_CACHE_AND_FETCH_ALL",
+                phase: "rollback",
+                message: "Replacement failed. Restoring previous cache..."
+            });
+
+            await restoreMainCache();
+
+            await caches.delete(STAGING_CACHE_NAME);
+            await caches.delete(BACKUP_CACHE_NAME);
+
+            return {
+                success: false,
+                stage: "replacement",
+                restored: true,
+                message: "Replacement failed. Previous cache was restored.",
+                error: error.message
+            };
+        } catch (restoreError) {
+            console.error("Cache restoration failed:", restoreError);
+
+            return {
+                success: false,
+                stage: "rollback",
+                restored: false,
+                message: "Replacement and restoration both failed. Backup cache was retained.",
+                error: error.message,
+                restoreError: restoreError.message
+            };
+        }
+    }
+}
+
+/* ==========================================
+   MESSAGE HANDLER
+========================================== */
+
+self.addEventListener("message", event => {
+    if (!event.data || !event.data.type) {
+        return;
+    }
+
+    const type = event.data.type;
+    const port = event.ports && event.ports[0];
+
+    event.waitUntil((async () => {
+        try {
+            let result;
+
+            switch (type) {
+                case "SKIP_WAITING":
+                    await self.skipWaiting();
+                    result = {
+                        success: true,
+                        skippedWaiting: true
+                    };
+                    break;
+
+                case "GET_CACHE_STATUS":
+                    result = await getCacheStatus();
+                    break;
+
+                case "FETCH_MISSING":
+                    result = await fetchMissingFiles(port);
+                    break;
+
+                case "CLEAR_CACHE_AND_FETCH_ALL":
+                    result = await rebuildCache(port);
+                    break;
+
+                case "UPDATE_APP":
+                    result = await rebuildCache(port);
+                    break;
+
+                default:
+                    return;
+            }
+
+            sendFinal(port, result);
+        } catch (error) {
+            console.error("Service Worker operation failed:", error);
+
+            sendFinal(port, {
+                success: false,
+                error: error.message || "Unknown Service Worker error"
+            });
         }
     })());
 });

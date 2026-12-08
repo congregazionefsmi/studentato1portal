@@ -1,0 +1,44 @@
+@media(max-width:1050px){
+  .host-drawing-layout{grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr)}
+  .host-number-board .number-grid{height:clamp(320px,56vh,580px)}
+  .host-player-cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .host-drawing-layout{grid-template-columns:1fr}
+  .host-number-board .number-grid{height:clamp(300px,55vh,520px)}
+  .host-game-sidebar{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .host-status-card{grid-column:1/-1}
+  .host-current-prize-card{grid-column:1/-1}
+  .host-roulette-panel{grid-column:1/-1}
+  .host-roulette-panel .roulette-ball{width:clamp(130px,24vw,170px);height:clamp(130px,24vw,170px)}
+  .host-bottom-grid{grid-template-columns:1fr}
+  .host-invitation-section{grid-template-columns:minmax(0,1fr) auto}
+}
+@media(max-width:680px){
+  .app-container{width:calc(100% - 20px);padding:12px 0 28px}
+  .content-card{padding:15px;border-radius:14px}
+  .host-number-board .number-grid{grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));height:clamp(280px,48vh,440px);gap:3px}
+  .host-number-board .number-cell{font-size:clamp(.65rem,2.5vw,.9rem);border-radius:5px}
+  .host-status-row{gap:4px}
+  .host-status-item{padding:7px 1px}
+  .host-status-item span{font-size:clamp(.48rem,1.8vw,.65rem)}
+  .host-status-item strong{font-size:1.1rem}
+  .host-game-sidebar{grid-template-columns:1fr}
+  .host-status-card,.host-current-prize-card,.host-roulette-panel{grid-column:1}
+  .host-player-cards-grid{grid-template-columns:1fr}
+  .host-invitation-section{grid-template-columns:1fr}
+  .host-invitation-section .qr-wrapper{grid-column:1;grid-row:auto;justify-self:start}
+  .host-room-details{align-items:flex-start;flex-direction:column}
+  .host-room-detail{min-width:0}
+  .host-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .host-bottom-actions button{width:100%;padding:10px 7px;font-size:.76rem}
+  .host-prize-progression .prize-item{padding:8px 10px}
+  .host-manual-number-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .dialog-actions{flex-direction:column}
+  .dialog-actions button{width:100%}
+}
+@media(max-width:380px){
+  .host-number-board .number-grid{height:280px;gap:2px}
+  .host-number-board .number-cell{font-size:.62rem}
+  .host-bottom-actions{grid-template-columns:1fr}
+}

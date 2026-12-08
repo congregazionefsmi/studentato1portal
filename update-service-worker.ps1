@@ -776,14 +776,15 @@ try {
     # 1. EXCLUDED FOLDERS, FILES, AND EXTENSIONS
     # =========================================================
 
-    $excludedFolders = @(
+$excludedFolders = @(
         '.git',
         'node_modules',
         'android',
         'ios',
         '.gradle',
         '.idea',
-        '.vscode'
+        '.vscode',
+        'net'
     )
 
     $excludedFiles = @(

@@ -3,7 +3,7 @@
    SERVICE WORKER
 ========================================== */
 
-const CACHE_NAME = "compendio-v1.0.3";
+const CACHE_NAME = "compendio-v1.0.6";
 const UPDATE_CACHE_NAME = CACHE_NAME + "-update";
 const STAGING_CACHE_NAME = CACHE_NAME + "-staging";
 const BACKUP_CACHE_NAME = CACHE_NAME + "-backup";
@@ -15,6 +15,27 @@ const BACKUP_CACHE_NAME = CACHE_NAME + "-backup";
 const APP_FILES = [
     "app-config.json",
     "archive/index.html",
+    "archive/tombola/css/base.css",
+    "archive/tombola/css/components.css",
+    "archive/tombola/css/host.css",
+    "archive/tombola/css/layout.css",
+    "archive/tombola/css/offline.css",
+    "archive/tombola/css/player.css",
+    "archive/tombola/css/responsive.css",
+    "archive/tombola/css/roulette.css",
+    "archive/tombola/css/style.css",
+    "archive/tombola/css/variables.css",
+    "archive/tombola/docs/PROJECT-REQUIREMENTS.md",
+    "archive/tombola/index.html",
+    "archive/tombola/js/app.js",
+    "archive/tombola/js/cards.js",
+    "archive/tombola/js/core.js",
+    "archive/tombola/js/firebase-config.js",
+    "archive/tombola/js/host/host.js",
+    "archive/tombola/js/navigation.js",
+    "archive/tombola/js/offline/manual.js",
+    "archive/tombola/js/offline/number-table.js",
+    "archive/tombola/js/player/player.js",
     "cache-manager.css",
     "cache-manager.html",
     "cache-manager.js",
@@ -471,6 +492,7 @@ const APP_FILES = [
     "compendio/songbook/02 Kyrie/II. Signore Pietà (GEN).htm",
     "compendio/songbook/02 Kyrie/III. Kyrie Eleison.htm",
     "compendio/songbook/02 Kyrie/IV. LORD HAVE MERCY (ACTS AND POTENCIES).htm",
+    "compendio/songbook/03 Gloria/Gloria nell'alto dei Cieli.pdf",
     "compendio/songbook/03 Gloria/IX. GLORIA A DIO (G. SERAPIGLIA).htm",
     "compendio/songbook/03 Gloria/V. GLORIA.htm",
     "compendio/songbook/03 Gloria/VI. GLORIA (GIOMBINI).htm",
@@ -618,6 +640,9 @@ const APP_FILES = [
     "compendio/songbook/13 Avvento/129. TI OFFRIAMO IL PANE (F. PALMA).htm",
     "compendio/songbook/13 Avvento/131. VENITE FEDELI.htm",
     "compendio/songbook/13 Avvento/132. VIENI GESÙ, MARANATHÀ.htm",
+    "compendio/songbook/13 Avvento/MARANATHA VIENI SIGNOR.htm",
+    "compendio/songbook/13 Avvento/VIENI DIVIN MESSIA.htm",
+    "compendio/songbook/13 Avvento/VIENI VIENI EMMANUEL.htm",
     "compendio/songbook/14 Natale/116. ALZATI E RISPLENDI (F. PALMA).htm",
     "compendio/songbook/14 Natale/117. ASTRO DEL CIEL (3 LINGUE).htm",
     "compendio/songbook/14 Natale/118. CANTEREMO GLORIA A TE.htm",

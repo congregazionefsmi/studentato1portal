@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Cache Control Headers -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <title>Servizio Cucina – Dicembre 2026</title>
+  <meta name="description" content="Calendario dei turni del servizio cucina della comunità FSMI per dicembre 2026.">
+
+  <!-- SOCIAL PREVIEW -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="Servizio Cucina – Dicembre 2026">
+  <meta property="og:description" content="Calendario dei turni del servizio cucina della comunità FSMI.">
+  <meta property="og:image" content="https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Servizio Cucina – Dicembre 2026">
+  <meta name="twitter:description" content="Calendario dei turni del servizio cucina della comunità FSMI.">
+  <meta name="twitter:image" content="https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/preview.png">
+
+  <style>
+    :root {
+      --navy: #12345a;
+      --navy-deep: #0c2746;
+      --blue: #1683c6;
+      --blue-soft: #eaf6ff;
+      --blue-pale: #f4faff;
+      --red: #c83d4b;
+      --red-soft: #fff0f1;
+      --ink: #24364a;
+      --muted: #718096;
+      --paper: #ffffff;
+      --page: #eef4f8;
+      --today: #1683c6;
+      --shadow: 0 10px 28px rgba(20, 48, 78, .08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 18px 36px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(74,174,232,.12), transparent 32rem),
+        var(--page);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .page {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .calendar-shell {
+      background: var(--paper);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      overflow: hidden;
+      padding: 30px 34px 27px;
+      color: var(--navy);
+      background:
+        radial-gradient(circle at 94% 18%, rgba(74,174,232,.10), transparent 150px),
+        linear-gradient(120deg, #ffffff 0%, #ffffff 68%, #f7fbff 100%);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-bottom: 1px solid #e8f1f8;
+      box-shadow: 0 4px 12px rgba(18, 52, 90, 0.04);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      right: -42px;
+      top: -105px;
+      border: 1px solid rgba(22,131,198,.16);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 17px rgba(22,131,198,.035),
+        0 0 0 36px rgba(22,131,198,.025);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-family: Arial, sans-serif;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: .025em;
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      position: relative;
+      z-index: 1;
+      margin: 11px 0 0;
+      color: #718096;
+      font-family: Arial, sans-serif;
+      font-size: .95rem;
+      letter-spacing: .04em;
+    }
+
+    .hero-mark {
+      position: absolute;
+      z-index: 1;
+      right: 34px;
+      bottom: 27px;
+      color: rgba(22,131,198,.55);
+      font-size: 2rem;
+    }
+
+    .content {
+      padding: 24px 26px 26px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      margin: 0 0 18px;
+      font-family: Arial, sans-serif;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .legend-dot.red {
+      background: var(--red);
+    }
+
+    .legend-today {
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--today);
+      border-radius: 5px;
+      background: #f0f9ff;
+    }
+
+    .weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .weekdays {
+      margin-bottom: 9px;
+    }
+
+    .weekday {
+      padding: 7px 4px;
+      color: #728196;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: .69rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    .weekday:first-child {
+      color: var(--red);
+    }
+
+    .day {
+      position: relative;
+      display: flex;
+      min-height: 125px;
+      flex-direction: column;
+      padding: 11px 10px 10px;
+      border-radius: 15px;
+      background: var(--blue-pale);
+      transition: transform .18s ease, box-shadow .18s ease;
+      scroll-margin-top: 170px;
+    }
+
+    .day.empty {
+      min-height: 0;
+      background: transparent;
+    }
+
+    .day.sunday,
+    .day.holiday {
+      background: var(--red-soft);
+    }
+
+    .day.today {
+      z-index: 1;
+      outline: 3px solid var(--today);
+      outline-offset: 1px;
+      background: #e7f5ff;
+      box-shadow: 0 5px 18px rgba(22,131,198,.18);
+    }
+
+    .day.today.sunday,
+    .day.today.holiday {
+      background: #ffe8eb;
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .date-number {
+      color: var(--blue);
+      font-family: Arial, sans-serif;
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .sunday .date-number,
+    .holiday .date-number {
+      color: var(--red);
+    }
+
+    .today-label {
+      display: none;
+      padding: 3px 6px;
+      border-radius: 20px;
+      color: white;
+      background: var(--today);
+      font-family: Arial, sans-serif;
+      font-size: .54rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .today .today-label {
+      display: inline-block;
+    }
+
+    .names {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: Arial, sans-serif;
+      font-size: .76rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .name {
+      color: #344a60;
+    }
+
+    .celebration {
+      margin-top: auto;
+      padding-top: 8px;
+      color: #a63b48;
+      font-family: Arial, sans-serif;
+      font-size: .61rem;
+      font-style: italic;
+      line-height: 1.25;
+    }
+
+    .today .celebration {
+      color: #96313e;
+    }
+
+    .lower {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .info-panel {
+      padding: 17px 19px;
+      border-radius: 16px;
+      background: #f5f9fc;
+    }
+
+    .info-panel h2 {
+      margin: 0 0 12px;
+      color: var(--navy);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .observance-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-family: Arial, sans-serif;
+      font-size: .72rem;
+      line-height: 1.35;
+    }
+
+    .observance-list li strong {
+      color: var(--red);
+    }
+
+    .counts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      font-family: Arial, sans-serif;
+    }
+
+    .count {
+      padding: 9px 7px;
+      border-radius: 11px;
+      background: white;
+      text-align: center;
+    }
+
+    .count strong {
+      display: block;
+      color: var(--blue);
+      font-size: 1.15rem;
+    }
+
+    .count span {
+      display: block;
+      margin-top: 3px;
+      color: #617286;
+      font-size: .68rem;
+    }
+
+    .footnote {
+      margin: 18px 2px 0;
+      color: #8a97a6;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: .68rem;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 10px;
+      }
+
+      .calendar-shell {
+        border-radius: 18px;
+      }
+
+      .hero {
+        border-top-left-radius: 18px;
+        border-top-right-radius: 18px;
+        padding: 24px 21px 22px;
+      }
+
+      .hero-mark {
+        right: 20px;
+        bottom: 20px;
+        font-size: 1.55rem;
+      }
+
+      .content {
+        padding: 18px 14px 20px;
+      }
+
+      .weekdays,
+      .calendar-grid {
+        gap: 5px;
+      }
+
+      .weekday {
+        padding: 5px 0;
+        font-size: .58rem;
+        letter-spacing: .02em;
+      }
+
+      .day {
+        min-height: 112px;
+        padding: 8px 6px 7px;
+        border-radius: 10px;
+        scroll-margin-top: 150px;
+      }
+
+      .date-number {
+        font-size: .98rem;
+      }
+
+      .names {
+        gap: 4px;
+        font-size: .64rem;
+      }
+
+      .celebration {
+        font-size: .54rem;
+      }
+
+      .today-label {
+        font-size: .46rem;
+        padding: 2px 4px;
+      }
+
+      .lower {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .observance-list {
+        font-size: .7rem;
+      }
+    }
+
+    /* Phone list layout */
+    @media (max-width: 480px) {
+      body {
+        padding: 7px;
+      }
+
+      .hero {
+        padding: 21px 18px;
+      }
+
+      .hero-mark {
+        display: none;
+      }
+
+      .content {
+        padding: 16px 12px 18px;
+      }
+
+      .weekdays {
+        display: none;
+      }
+
+      .calendar-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .day {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 55px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        column-gap: 10px;
+        align-items: start;
+        padding: 11px 12px;
+        border-radius: 12px;
+        scroll-margin-top: 140px;
+      }
+
+      .day.empty {
+        display: none;
+      }
+
+      .date-row {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+        margin: 0;
+      }
+
+      .date-number {
+        font-size: 1.25rem;
+      }
+
+      .today-label {
+        font-size: .5rem;
+      }
+
+      .names {
+        grid-column: 2;
+        grid-row: 1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding-top: 1px;
+        font-size: .78rem;
+      }
+
+      .celebration {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: 5px;
+        padding-top: 0;
+        font-size: .66rem;
+      }
+
+      .day:not(:has(.celebration)) .names {
+        grid-row: 1 / span 2;
+        align-self: center;
+      }
+
+      .observance-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 7mm;
+      }
+
+      body {
+        padding: 0;
+        background: white;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .page {
+        width: 100%;
+        max-width: none;
+      }
+
+      .calendar-shell {
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .hero {
+        position: static;
+        padding: 17px 24px 15px;
+      }
+
+      h1 {
+        font-size: 2.25rem;
+      }
+
+      .content {
+        padding: 14px 18px 12px;
+      }
+
+      .day {
+        min-height: 94px;
+        padding: 8px;
+      }
+
+      .weekdays,
+      .calendar-grid {
+        gap: 6px;
+      }
+
+      .lower {
+        margin-top: 13px;
+        gap: 10px;
+      }
+
+      .info-panel {
+        padding: 11px 14px;
+      }
+
+      .footnote {
+        margin-top: 9px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <section class="calendar-shell" aria-label="Calendario del servizio cucina dicembre 2026">
+
+      <header class="hero">
+        <p class="eyebrow">Calendario della comunità</p>
+        <h1>Dicembre 2026</h1>
+        <p class="subtitle">Servizio cucina</p>
+        <div class="hero-mark" aria-hidden="true">✦</div>
+      </header>
+
+      <div class="content">
+
+        <div class="legend" aria-label="Legenda">
+          <span class="legend-item">
+            <span class="legend-dot red"></span>
+            Domeniche e solennità
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot"></span>
+            Giorni ordinari
+          </span>
+          <span class="legend-item">
+            <span class="legend-today"></span>
+            Oggi
+          </span>
+        </div>
+
+        <div class="weekdays" aria-hidden="true">
+          <div class="weekday">DOM</div>
+          <div class="weekday">LUN</div>
+          <div class="weekday">MAR</div>
+          <div class="weekday">MER</div>
+          <div class="weekday">GIO</div>
+          <div class="weekday">VEN</div>
+          <div class="weekday">SAB</div>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <section class="lower">
+
+          <div class="info-panel">
+            <h2>Ricorrenze di dicembre</h2>
+            <ul class="observance-list">
+              <li><strong>6</strong> – II Domenica di Avvento · Compleanno di Reymark</li>
+              <li><strong>8</strong> – Immacolata Concezione</li>
+              <li><strong>13</strong> – III Domenica di Avvento</li>
+              <li><strong>20</strong> – IV Domenica di Avvento</li>
+              <li><strong>25</strong> – Natale del Signore</li>
+              <li><strong>26</strong> – Santo Stefano</li>
+              <li><strong>27</strong> – Santa Famiglia</li>
+            </ul>
+          </div>
+
+          <div class="info-panel">
+            <h2>Distribuzione dei turni</h2>
+
+            <div class="counts">
+              <div class="count"><strong>11</strong><span>Martin</span></div>
+              <div class="count"><strong>11</strong><span>Peter</span></div>
+              <div class="count"><strong>11</strong><span>Ivan</span></div>
+              <div class="count"><strong>11</strong><span>Rico</span></div>
+              <div class="count"><strong>12</strong><span>Harold</span></div>
+              <div class="count"><strong>11</strong><span>Gerald</span></div>
+            </div>
+
+            <h2 style="margin-top:18px;">Turni domenicali</h2>
+
+            <div class="counts">
+              <div class="count"><strong>2</strong><span>Martin</span></div>
+              <div class="count"><strong>2</strong><span>Peter</span></div>
+              <div class="count"><strong>2</strong><span>Ivan</span></div>
+              <div class="count"><strong>2</strong><span>Rico</span></div>
+              <div class="count"><strong>2</strong><span>Harold</span></div>
+              <div class="count"><strong>2</strong><span>Gerald</span></div>
+            </div>
+          </div>
+
+        </section>
+
+        <p class="footnote">
+          «Servite il Signore con gioia» · Calendario della comunità FSMI
+        </p>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const assignments = {
+      1:  ["Peter", "Harold"],
+      2:  ["Rico", "Gerald"],
+      3:  ["Peter", "Harold"],
+      4:  ["Ivan", "Rico"],
+      5:  ["Martin", "Harold"],
+      6:  ["Peter", "Rico", "Gerald"],
+      7:  ["Ivan", "Harold"],
+      8:  ["Peter", "Rico", "Gerald"],
+      9:  ["Martin", "Ivan"],
+      10: ["Rico", "Harold"],
+      11: ["Martin", "Gerald"],
+      12: ["Ivan", "Harold"],
+      13: ["Martin", "Peter", "Rico"],
+      14: ["Ivan", "Gerald"],
+      15: ["Martin", "Rico"],
+      16: ["Harold", "Gerald"],
+      17: ["Peter", "Ivan"],
+      18: ["Martin", "Gerald"],
+      19: ["Peter", "Rico"],
+      20: ["Martin", "Ivan", "Harold"],
+      21: ["Peter", "Gerald"],
+      22: ["Ivan", "Rico"],
+      23: ["Peter", "Harold"],
+      24: ["Martin", "Ivan"],
+      25: ["Harold", "Gerald"],
+      26: ["Martin", "Rico"],
+      27: ["Ivan", "Harold", "Gerald"],
+      28: ["Martin", "Peter"],
+      29: ["Ivan", "Gerald"],
+      30: ["Martin", "Rico"],
+      31: ["Peter", "Harold"]
+    };
+
+    const celebrations = {
+      6:  "II Domenica di Avvento · Compleanno di Reymark",
+      8:  "Immacolata Concezione",
+      13: "III Domenica di Avvento",
+      20: "IV Domenica di Avvento",
+      25: "Natale del Signore",
+      26: "Santo Stefano",
+      27: "Santa Famiglia"
+    };
+
+    const grid = document.getElementById("calendarGrid");
+
+    const year = 2026;
+    const month = 11; // Dicembre: gennaio = 0
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstWeekday = new Date(year, month, 1).getDay();
+
+    function renderCalendar() {
+      grid.innerHTML = "";
+
+      // Empty spaces before the first day
+      for (let i = 0; i < firstWeekday; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        empty.setAttribute("aria-hidden", "true");
+        grid.appendChild(empty);
+      }
+
+      const now = new Date();
+      const isDecember2026 =
+        now.getFullYear() === year && now.getMonth() === month;
+
+      for (let date = 1; date <= daysInMonth; date++) {
+        const weekday = new Date(year, month, date).getDay();
+
+        const isSunday = weekday === 0;
+        const isToday = isDecember2026 && now.getDate() === date;
+
+        // December 8, 25 and 26 are holidays
+        const isHoliday = [8, 25, 26].includes(date);
+
+        const card = document.createElement("article");
+        card.className = "day";
+
+        if (isSunday) {
+          card.classList.add("sunday");
+        }
+
+        if (isHoliday) {
+          card.classList.add("holiday");
+        }
+
+        if (isToday) {
+          card.classList.add("today");
+          card.id = "today-card";
+        }
+
+        // Date row
+        const dateRow = document.createElement("div");
+        dateRow.className = "date-row";
+
+        const number = document.createElement("span");
+        number.className = "date-number";
+        number.textContent = date;
+
+        const todayLabel = document.createElement("span");
+        todayLabel.className = "today-label";
+        todayLabel.textContent = "Oggi";
+
+        dateRow.append(number, todayLabel);
+
+        // Assigned people
+        const names = document.createElement("div");
+        names.className = "names";
+        names.setAttribute("aria-label", "Persone assegnate");
+
+        assignments[date].forEach(person => {
+          const name = document.createElement("span");
+          name.className = "name";
+          name.textContent = person;
+          names.appendChild(name);
+        });
+
+        card.appendChild(dateRow);
+        card.appendChild(names);
+
+        // Celebrations
+        if (celebrations[date]) {
+          const celebration = document.createElement("div");
+          celebration.className = "celebration";
+          celebration.textContent = celebrations[date];
+          card.appendChild(celebration);
+        }
+
+        if (isToday) {
+          card.setAttribute("aria-current", "date");
+        }
+
+        grid.appendChild(card);
+      }
+
+      // Automatically scroll to today's date if it exists
+      setTimeout(() => {
+        const todayEl = document.getElementById("today-card");
+
+        if (todayEl) {
+          todayEl.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+      }, 100);
+    }
+
+    renderCalendar();
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        renderCalendar();
+      }
+    });
+
+    window.addEventListener("focus", renderCalendar);
+  </script>
+</body>
+</html>

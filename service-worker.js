@@ -3,7 +3,7 @@
 ========================================== */
 
 const CACHE_PREFIX = "studentato1portal";
-const CACHE_VERSION = "2.0.13";
+const CACHE_VERSION = "2.0.14";
 const CACHE_NAME = CACHE_PREFIX + "-v" + CACHE_VERSION;
 const UPDATE_CACHE_NAME = CACHE_NAME + "-update";
 const STAGING_CACHE_NAME = CACHE_NAME + "-staging";

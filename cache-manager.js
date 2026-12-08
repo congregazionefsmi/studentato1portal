@@ -19,6 +19,8 @@
     ====================================== */
 
     const workerStatus = document.getElementById("workerStatus");
+    const currentWorkerVersion = document.getElementById("currentWorkerVersion");
+    const serverWorkerVersion = document.getElementById("serverWorkerVersion");
     const cacheStatus = document.getElementById("cacheStatus");
     const totalFiles = document.getElementById("totalFiles");
 
@@ -183,6 +185,98 @@
     function finishOperation() {
         operationRunning = false;
         setButtonsDisabled(false);
+    }
+
+
+    /* ======================================
+       WORKER VERSION DISPLAY
+    ====================================== */
+
+    function parseWorkerCacheInfo(scriptText) {
+        if (!scriptText) return null;
+
+        const cacheNameMatch = scriptText.match(
+            /(?:const|let|var)\s+CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*["']([^"']+)["']\s*\+\s*CACHE_VERSION\s*;/
+        );
+        const prefixMatch = scriptText.match(
+            /(?:const|let|var)\s+CACHE_PREFIX\s*=\s*["']([^"']+)["']\s*;/
+        );
+        const versionMatch = scriptText.match(
+            /(?:const|let|var)\s+CACHE_VERSION\s*=\s*["']([^"']+)["']\s*;/
+        );
+
+        const prefix = prefixMatch ? prefixMatch[1] : "";
+        const version = versionMatch ? versionMatch[1] : "";
+        const infix = cacheNameMatch ? cacheNameMatch[1] : "-v";
+
+        if (prefix && version) {
+            return {
+                version,
+                cacheName: `${prefix}${infix}${version}`
+            };
+        }
+
+        return version ? { version, cacheName: `v${version}` } : null;
+    }
+
+
+    async function refreshWorkerVersions() {
+        if (!currentWorkerVersion && !serverWorkerVersion) return;
+        if (!("serviceWorker" in navigator)) return;
+
+        let activeInfo = null;
+        let serverInfo = null;
+
+        const reg =
+            (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || registration;
+
+        const worker =
+            (reg && (reg.active || reg.waiting || reg.installing)) ||
+            navigator.serviceWorker.controller ||
+            null;
+
+        if (worker && worker.scriptURL) {
+            try {
+                const activeRes = await fetch(worker.scriptURL, {
+                    cache: "no-store"
+                });
+                if (activeRes.ok) {
+                    activeInfo = parseWorkerCacheInfo(await activeRes.text());
+                }
+            } catch (err) {
+                console.warn("Could not read active service worker version:", err);
+            }
+        }
+
+        try {
+            const serverUrl = new URL(SW_SCRIPT_URL, window.location.href).href;
+            const serverRes = await fetch(serverUrl, {
+                cache: "no-store"
+            });
+            if (serverRes.ok) {
+                serverInfo = parseWorkerCacheInfo(await serverRes.text());
+            }
+        } catch (err) {
+            console.warn("Could not fetch server service worker version:", err);
+        }
+
+        if (currentWorkerVersion) {
+            currentWorkerVersion.textContent = activeInfo
+                ? `${activeInfo.cacheName} (v${activeInfo.version})`
+                : (worker ? "Attivo (versione non rilevata)" : "Nessuno");
+        }
+
+        if (serverWorkerVersion) {
+            if (!serverInfo) {
+                serverWorkerVersion.textContent = "Non raggiungibile";
+            } else if (activeInfo && serverInfo.cacheName !== activeInfo.cacheName) {
+                serverWorkerVersion.textContent =
+                    `${serverInfo.cacheName} (v${serverInfo.version}) — Nuovo`;
+            } else {
+                serverWorkerVersion.textContent =
+                    `${serverInfo.cacheName} (v${serverInfo.version})`;
+            }
+        }
     }
 
 
@@ -518,6 +612,7 @@
                 "Nessun nuovo Service Worker rilevato; verrà utilizzato il Service Worker attivo.",
                 true
             );
+            await refreshWorkerVersions();
             return false;
         }
 
@@ -551,6 +646,8 @@
         if (workerStatus && registration && registration.active) {
             workerStatus.textContent = "Attivo";
         }
+
+        await refreshWorkerVersions();
 
         setCurrentFile(
             "Nuovo Service Worker attivato; avvio operazione sulla cache...",
@@ -676,6 +773,7 @@
             setPhase("Verifica cache", "Controllo file");
             setCurrentFile("Interrogazione stato cache al Service Worker...", true);
 
+            await refreshWorkerVersions();
             const result = await refreshFileStatus();
 
             lastFailedCount = 0;
@@ -758,6 +856,7 @@
             }
 
             await refreshFileStatus();
+            await refreshWorkerVersions();
 
             if (failedCount) {
                 failedCount.textContent = lastFailedCount;
@@ -927,6 +1026,8 @@
 
                 setPhase("Cache completata", "Completato");
                 setCurrentFile("Tutti i file aggiornati con successo.", true);
+
+                await refreshWorkerVersions();
 
                 if (workerUpdated) {
                     setMessage(
@@ -1199,6 +1300,7 @@
         try {
             setCurrentFile("Registrazione e attivazione del Service Worker...", true);
             await registerServiceWorker();
+            await refreshWorkerVersions();
 
             setCurrentFile("Lettura stato iniziale della cache...", true);
             const result = await refreshFileStatus();
@@ -1236,6 +1338,8 @@
             if (workerStatus) {
                 workerStatus.textContent = "Errore";
             }
+
+            await refreshWorkerVersions();
 
             setCurrentFile("Errore durante l'inizializzazione.", true);
             setMessage(

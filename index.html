@@ -447,7 +447,7 @@
                 <span class="app-bar-logo" id="app-bar-logo" aria-hidden="true">
                     <img src="icons/app-icon-192.png" alt="Studentato 1 Portal">
                 </span>
-                <span class="app-bar-title" id="app-bar-title">Studentato FSMI Portal</span>
+                <span class="app-bar-title" id="app-bar-title">Studentato FSMI</span>
             </div>
             <span class="app-bar-meta" id="live-date-pill">Porto Fiumicino · 2026</span>
         </div>
@@ -455,14 +455,6 @@
 
     <div id="portal-viewport">
         <main class="home-view" id="home-view">
-            <section class="home-hero">
-                <h1>Studentato FSMI Portal</h1>
-                <p class="hero-subtitle">Congregazione dei Figli di Santa Maria Immacolata</p>
-                <p class="subtitle">
-                    <span>Porto Fiumicino</span>
-                    <span>2026</span>
-                </p>
-            </section>
 
             <nav class="app-grid" id="app-grid" aria-label="Applicazioni e Risorse">
                 <a href="compendio/index.html" data-mode="frame">
@@ -541,13 +533,8 @@
 
 
             </nav>
-
-            <footer>
-                <p class="subtitle">
-                    Seminaristi dei Figli di Santa Maria Immacolata<br>
-                    Porto Fiumicino • 2026
-                </p>
-            </footer>
+        
+            
         </main>
 
         <div class="frame-view" id="frame-pool"></div>
@@ -899,7 +886,7 @@
             liveFrames.forEach(({ slot }) => slot.classList.remove("active"));
             hideFetchedViewIfAny();
 
-            appBarTitle.textContent = "Studentato FSMI Portal";
+            appBarTitle.textContent = "Studentato FSMI - Porto";
             updateBackButtonLabel(null, null);
 
             homeViewTemplate.style.display = "";

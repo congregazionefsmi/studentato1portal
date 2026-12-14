@@ -8,17 +8,8 @@
   <!-- Google Identity Services (OAuth Sign-In) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
-  <!-- Cropper.js (Interactive Aspect-Ratio Locked Cropping) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
-
   <!-- jsPDF (Client-Side Exact Dimension PDF Generator) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -45,7 +36,7 @@
     * { box-sizing: border-box; }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: linear-gradient(135deg, #e0ecff 0%, #f1f5f9 50%, #dbeafe 100%);
       min-height: 100vh;
       margin: 0;
@@ -57,8 +48,7 @@
     #globalLoader {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.85);
       z-index: 99999;
       display: flex;
       flex-direction: column;
@@ -131,8 +121,7 @@
     }
 
     .signin-card {
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
+      background: rgba(10, 25, 47, 0.36);
       padding: 8px 12px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -146,7 +135,7 @@
       .header, .main-body { padding: 18px; }
     }
 
-    /* Permesso Navigation Card (Below Header) */
+    /* Permesso Navigation Card: balanced full-width 2-column geometry */
     .permesso-nav-card {
       background: linear-gradient(135deg, #f0f7ff 0%, #e0effe 100%);
       border: 1px solid #bae6fd;
@@ -157,7 +146,7 @@
     }
 
     .permesso-nav-card h4 {
-      margin: 0 0 10px 0;
+      margin: 0 0 12px 0;
       font-size: 0.92rem;
       font-weight: 700;
       color: var(--blue-900);
@@ -166,25 +155,37 @@
     }
 
     .permesso-links {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+
+    @media (max-width: 650px) {
+      .permesso-links {
+        grid-template-columns: 1fr;
+      }
     }
 
     .permesso-links a {
+      width: 100%;
+      min-height: 54px;
       background: #ffffff;
       border: 1.5px solid #93c5fd;
       color: var(--blue-800);
-      padding: 10px 16px;
+      padding: 12px 16px;
       border-radius: 10px;
       font-size: 0.85rem;
       font-weight: 600;
       text-decoration: none;
+      text-align: center;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
       transition: all 0.15s ease;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 8px;
+      line-height: 1.3;
     }
 
     .permesso-links a:hover {
@@ -500,8 +501,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.85);
       z-index: 9999;
       align-items: center;
       justify-content: center;
@@ -531,18 +531,66 @@
       font-size: 0.83rem;
     }
 
+    /* Aligned Basic Div Cropper Stage */
     .crop-area {
+      position: relative;
       width: 100%;
-      height: 55vh;
+      height: 54vh;
       background: #0f172a;
       border-radius: 8px;
       overflow: hidden;
       margin: 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
     }
 
-    .crop-area img {
-      max-width: 100%;
+    #cropStage {
+      position: relative;
+      width: fit-content;
+      height: fit-content;
+      line-height: 0;
+      flex: 0 0 auto;
+    }
+
+    #cropImage {
       display: block;
+      max-width: calc(100vw - 72px);
+      max-height: 50vh;
+      width: auto;
+      height: auto;
+      pointer-events: none;
+    }
+
+    @media (min-width: 760px) {
+      #cropImage {
+        max-width: 660px;
+      }
+    }
+
+    #cropBox {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.58);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      right: -10px;
+      bottom: -10px;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      cursor: nwse-resize;
+      touch-action: none;
     }
 
     .modal-actions {
@@ -562,7 +610,6 @@
 </head>
 <body>
 
-<!-- Global Full-Screen Preloader Overlay -->
 <div id="globalLoader" style="display: none;">
   <div class="loader-spinner"></div>
   <div id="loaderText">Loading documents...</div>
@@ -570,7 +617,6 @@
 </div>
 
 <div class="container">
-  <!-- Header & Google Sign-In -->
   <div class="header">
     <div class="header-text">
       <h1>Documenti Studenti — ID &amp; Document Portal</h1>
@@ -594,31 +640,21 @@
     </div>
   </div>
 
-  <!-- Main Content -->
   <div class="main-body">
-
-    <!-- Permesso di Soggiorno Navigation Card (Blank space below header) -->
     <div class="permesso-nav-card">
       <h4>Permesso di Soggiorno Guides</h4>
       <div class="permesso-links">
-        <a href="applica-permesso.html">
-          📄 APPLYING PERMESSO DI SOGGIORNO (FIRST TIME)
-        </a>
-        <a href="rinnovo-permesso.html">
-          🔄 RINNOVO PERMESSO DI SOGGIORNO
-        </a>
+        <a href="applica-permesso.html">📄 APPLYING PERMESSO DI SOGGIORNO (FIRST TIME)</a>
+        <a href="rinnovo-permesso.html">🔄 RINNOVO PERMESSO DI SOGGIORNO</a>
       </div>
     </div>
 
-    <!-- Unauthenticated Welcome Prompt -->
     <div id="welcomeBox" class="welcome-box">
       <h3>Welcome to the Document Portal</h3>
       <p>Please click <strong>Sign in with Google</strong> in the top right corner to access your personal document folder.</p>
     </div>
 
-    <!-- Authenticated Workspace -->
     <div id="workspace" style="display: none;">
-      <!-- Admin Folder Selector (Visible only to fsmidev@gmail.com) -->
       <div id="adminBar" class="admin-bar">
         <div class="admin-bar-label">
           <span class="admin-badge">Admin</span>
@@ -627,10 +663,8 @@
         <select id="userSelect" onchange="switchUserFolder()"></select>
       </div>
 
-      <!-- Dynamic 18-Slot Upload Grid -->
       <div id="slotsContainer"></div>
 
-      <!-- Two Independent PDF Export Panels -->
       <div class="pdf-panel">
         <div class="pdf-card">
           <div>
@@ -661,15 +695,20 @@
   </div>
 </div>
 
-<!-- Interactive Aspect-Ratio Locked Cropper Modal -->
+<!-- Aligned Basic Div Cropper Modal -->
 <div id="cropModal" class="modal">
   <div class="modal-content">
     <div class="modal-header">
       <strong id="cropTitle">Crop Document</strong>
-      <small>Align the edges of the card or document inside the frame. Use Rotate if sideways.</small>
+      <small>Drag the blue box to position, or drag the bottom-right circle to resize with locked ratio.</small>
     </div>
-    <div class="crop-area">
-      <img id="cropImage" src="" alt="Document to crop" />
+    <div class="crop-area" id="cropArea">
+      <div id="cropStage">
+        <img id="cropImage" src="" alt="Document to crop" />
+        <div id="cropBox">
+          <div class="crop-handle" id="cropHandle" title="Resize"></div>
+        </div>
+      </div>
     </div>
     <div class="modal-actions">
       <div style="display: flex; gap: 8px;">
@@ -690,11 +729,15 @@
   let currentIdToken = "";
   let viewingEmail = "";
   let savedImages = {};
-  let cropper = null;
+
   let activeSlotKey = "";
   let activeSlotType = "";
+  let sourceRotatedDataUrl = "";
+  let cropAspectRatio = 85.6 / 54;
+  let cropBoxState = { left: 0, top: 0, width: 120, height: 75 };
+  let dragMode = null;
+  let dragStart = { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0 };
 
-  // Part 1: Standard CR80 Landscape IDs (85.6mm x 54mm = 10 slots)
   const STANDARD_IDS = [
     { key: "Permesso", label: "1. Permesso di Soggiorno" },
     { key: "CartaIdentita", label: "2. Carta d'Identità" },
@@ -703,13 +746,11 @@
     { key: "CongregationID", label: "5. Congregation ID" }
   ];
 
-  // Part 2: Opened Passport & Visa Spreads (176mm x 125mm = 2 slots)
   const PASSPORT_SPREADS = [
     { key: "Passport_Spread", label: "Passaporto / Passport (Opened: Data Page + Facing Page)" },
     { key: "Visa_Spread", label: "Visto / Visa (Opened: Visa Page + Facing Page)" }
   ];
 
-  // Part 3: Full-Page A4 Documents (210mm x 297mm = 6 slots)
   const FULL_DOCS = [
     { key: "Doc_Dichiarazione", label: "Dichiarazione (Full Page)" },
     { key: "Doc_Residence", label: "Certificato di Residenza / Residence (Full Page)" },
@@ -799,7 +840,7 @@
   }
 
   function createSlotHTML(slotKey, label, type, isTall = false) {
-    const safeLabel = label.replace(/'/g, "\\'");
+    const safeLabel = label.replace(/'/g, "\'");
     return `
       <div class="slot">
         <span class="slot-title">${label}</span>
@@ -824,6 +865,42 @@
     `;
   }
 
+  function initCropBoxForImage() {
+    requestAnimationFrame(() => {
+      const img = document.getElementById("cropImage");
+      const stageW = img.clientWidth;
+      const stageH = img.clientHeight;
+      if (!stageW || !stageH) return;
+
+      let w = stageW * 0.84;
+      let h = w / cropAspectRatio;
+
+      if (h > stageH * 0.84) {
+        h = stageH * 0.84;
+        w = h * cropAspectRatio;
+      }
+
+      w = Math.min(w, stageW);
+      h = Math.min(h, stageH);
+
+      cropBoxState = {
+        width: Math.max(24, Math.round(w)),
+        height: Math.max(24, Math.round(h)),
+        left: Math.max(0, Math.round((stageW - w) / 2)),
+        top: Math.max(0, Math.round((stageH - h) / 2))
+      };
+      renderCropBox();
+    });
+  }
+
+  function renderCropBox() {
+    const box = document.getElementById("cropBox");
+    box.style.left = cropBoxState.left + "px";
+    box.style.top = cropBoxState.top + "px";
+    box.style.width = cropBoxState.width + "px";
+    box.style.height = cropBoxState.height + "px";
+  }
+
   function openCropper(event, slotKey, type, label) {
     const file = event.target.files[0];
     if (!file) return;
@@ -831,44 +908,127 @@
 
     activeSlotKey = slotKey;
     activeSlotType = type;
+    cropAspectRatio = 85.6 / 54;
+    if (type === "passport") cropAspectRatio = 176 / 125;
+    if (type === "doc") cropAspectRatio = 210 / 297;
+
     document.getElementById("cropTitle").textContent = "Crop: " + label;
 
     const reader = new FileReader();
     reader.onload = (e) => {
+      sourceRotatedDataUrl = e.target.result;
       const img = document.getElementById("cropImage");
-      img.src = e.target.result;
       document.getElementById("cropModal").style.display = "flex";
-
-      if (cropper) cropper.destroy();
-
-      let aspectRatio = 85.6 / 54;
-      if (type === "passport") aspectRatio = 176 / 125;
-      if (type === "doc") aspectRatio = 210 / 297;
-
-      cropper = new Cropper(img, {
-        aspectRatio: aspectRatio,
-        viewMode: 1,
-        autoCropArea: 0.9,
-        responsive: true
-      });
+      img.onload = () => initCropBoxForImage();
+      img.src = sourceRotatedDataUrl;
     };
     reader.readAsDataURL(file);
   }
 
   function rotateCropper(deg) {
-    if (cropper) cropper.rotate(deg);
+    if (!sourceRotatedDataUrl) return;
+    const tempImg = new Image();
+    tempImg.onload = () => {
+      const canvas = document.createElement("canvas");
+      const rad = (((deg % 360) + 360) % 360) * Math.PI / 180;
+      const swap = Math.abs(deg) % 180 === 90;
+      canvas.width = swap ? tempImg.height : tempImg.width;
+      canvas.height = swap ? tempImg.width : tempImg.height;
+
+      const ctx = canvas.getContext("2d");
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(tempImg, -tempImg.width / 2, -tempImg.height / 2);
+
+      sourceRotatedDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      const cropImg = document.getElementById("cropImage");
+      cropImg.onload = () => initCropBoxForImage();
+      cropImg.src = sourceRotatedDataUrl;
+    };
+    tempImg.src = sourceRotatedDataUrl;
   }
 
   function closeCropper() {
     document.getElementById("cropModal").style.display = "none";
-    if (cropper) {
-      cropper.destroy();
-      cropper = null;
+    dragMode = null;
+  }
+
+  function startCropDrag(e, mode) {
+    e.preventDefault();
+    e.stopPropagation();
+    const pt = e.touches ? e.touches[0] : e;
+    dragMode = mode;
+    dragStart = {
+      x: pt.clientX,
+      y: pt.clientY,
+      left: cropBoxState.left,
+      top: cropBoxState.top,
+      width: cropBoxState.width,
+      height: cropBoxState.height
+    };
+  }
+
+  function moveCropDrag(e) {
+    if (!dragMode) return;
+    const img = document.getElementById("cropImage");
+    const maxW = img.clientWidth;
+    const maxH = img.clientHeight;
+    const pt = e.touches ? e.touches[0] : e;
+    const dx = pt.clientX - dragStart.x;
+    const dy = pt.clientY - dragStart.y;
+
+    if (dragMode === "move") {
+      const nextLeft = Math.min(Math.max(0, dragStart.left + dx), Math.max(0, maxW - cropBoxState.width));
+      const nextTop = Math.min(Math.max(0, dragStart.top + dy), Math.max(0, maxH - cropBoxState.height));
+      cropBoxState.left = Math.round(nextLeft);
+      cropBoxState.top = Math.round(nextTop);
+      renderCropBox();
+    } else if (dragMode === "resize") {
+      let nextW = Math.max(36, dragStart.width + dx);
+      let nextH = nextW / cropAspectRatio;
+
+      if (dragStart.left + nextW > maxW) {
+        nextW = maxW - dragStart.left;
+        nextH = nextW / cropAspectRatio;
+      }
+      if (dragStart.top + nextH > maxH) {
+        nextH = maxH - dragStart.top;
+        nextW = nextH * cropAspectRatio;
+      }
+
+      if (nextW >= 24 && nextH >= 24) {
+        cropBoxState.width = Math.round(nextW);
+        cropBoxState.height = Math.round(nextH);
+        renderCropBox();
+      }
     }
   }
 
+  function endCropDrag() {
+    dragMode = null;
+  }
+
+  document.getElementById("cropBox").addEventListener("mousedown", (e) => startCropDrag(e, "move"));
+  document.getElementById("cropBox").addEventListener("touchstart", (e) => startCropDrag(e, "move"), { passive: false });
+  document.getElementById("cropHandle").addEventListener("mousedown", (e) => startCropDrag(e, "resize"));
+  document.getElementById("cropHandle").addEventListener("touchstart", (e) => startCropDrag(e, "resize"), { passive: false });
+
+  window.addEventListener("mousemove", moveCropDrag);
+  window.addEventListener("touchmove", moveCropDrag, { passive: false });
+  window.addEventListener("mouseup", endCropDrag);
+  window.addEventListener("touchend", endCropDrag);
+
   async function confirmCropAndUpload() {
-    if (!cropper) return;
+    const img = document.getElementById("cropImage");
+    if (!img.naturalWidth || !img.clientWidth) return;
+
+    const scaleX = img.naturalWidth / img.clientWidth;
+    const scaleY = img.naturalHeight / img.clientHeight;
+
+    const sx = Math.max(0, Math.round(cropBoxState.left * scaleX));
+    const sy = Math.max(0, Math.round(cropBoxState.top * scaleY));
+    const sw = Math.min(img.naturalWidth - sx, Math.round(cropBoxState.width * scaleX));
+    const sh = Math.min(img.naturalHeight - sy, Math.round(cropBoxState.height * scaleY));
 
     let targetW = 1200;
     let targetH = Math.round(1200 / (85.6 / 54));
@@ -880,7 +1040,12 @@
       targetH = Math.round(1400 / (210 / 297));
     }
 
-    const canvas = cropper.getCroppedCanvas({ width: targetW, height: targetH });
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
     const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
     const slotKey = activeSlotKey;
 
@@ -934,7 +1099,6 @@
   }
 
   async function loadUserFiles(targetEmail = "") {
-    // Show full-screen loader
     const loader = document.getElementById("globalLoader");
     const loaderText = document.getElementById("loaderText");
     loaderText.textContent = targetEmail ? `Loading folder for ${targetEmail}...` : "Loading your documents from Google Drive...";
@@ -983,7 +1147,6 @@
       document.getElementById("userLabel").textContent = "Failed to connect to backend.";
       alert("Error connecting to Google Apps Script: " + err.message);
     } finally {
-      // Hide full-screen loader once rendering is fully complete
       loader.style.display = "none";
     }
   }
@@ -999,7 +1162,7 @@
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    
+
     const text = await response.text();
     try {
       return JSON.parse(text);
@@ -1008,7 +1171,6 @@
     }
   }
 
-  // PDF GENERATOR 1: IDs + Opened Passport/Visa (Auto-compacts, zero blank boxes)
   function generateIDsAndPassportPDF(layoutMode) {
     const activeIDs = STANDARD_IDS.filter(item => {
       const isChecked = document.getElementById(`chk_${item.key}`).checked;
@@ -1092,7 +1254,6 @@
     doc.save(`${viewingEmail}_IDs_e_Passaporto.pdf`);
   }
 
-  // PDF GENERATOR 2: Full-Page A4 Documents (Only checked + uploaded, no blank pages)
   function generateDocumentsPDF() {
     const activeDocs = FULL_DOCS.filter(item => {
       const isChecked = document.getElementById(`chk_${item.key}`).checked;

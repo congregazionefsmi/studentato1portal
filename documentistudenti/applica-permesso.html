@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Permesso di Soggiorno Rinnovo – Motivo Religioso (Fiumicino)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
     :root {
@@ -17,20 +15,471 @@
       --box-tint: #fff5f7;
       --card-bg: #ffffff;
       --border-subtle: #f5b8c6;
+      --ink-main: #2b0b12;
+      --ink-muted: #8f1d37;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
 
     body {
       background-color: var(--bg-page);
-      color: #2b0b12;
+      color: var(--ink-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       margin: 0;
-      padding: 0;
+      padding: 0 0 48px 0;
+      min-height: 100vh;
+      line-height: 1.45;
     }
 
     h1, h2, h3, .serif-heading {
       font-family: Georgia, "Times New Roman", Times, serif;
+      margin: 0;
     }
 
+    p, ul, ol {
+      margin: 0;
+    }
+
+    ul, ol {
+      padding-left: 0;
+      list-style: none;
+    }
+
+    /* Layout & Utility Classes (Zero External CSS/JS Dependencies) */
+    .max-w-6xl {
+      max-width: 72rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pt-6 { padding-top: 1.5rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-1\.5 { padding-bottom: 0.375rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pb-2\.5 { padding-bottom: 0.625rem; }
+
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .ml-1 { margin-left: 0.25rem; }
+
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-6 > * + * { margin-top: 1.5rem; }
+    .space-y-8 > * + * { margin-top: 2rem; }
+
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-shrink-0 { flex-shrink: 0; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .text-center { text-align: center; }
+
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+    @media (min-width: 640px) {
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:w-64 { width: 16rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+    }
+
+    @media (min-width: 768px) {
+      .md\:flex-row { flex-direction: row; }
+      .md\:items-center { align-items: center; }
+      .md\:justify-between { justify-content: space-between; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:col-span-2 { grid-column: span 2 / span 2; }
+    }
+
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:col-span-2 { grid-column: span 2 / span 2; }
+      .lg\:col-span-3 { grid-column: span 3 / span 3; }
+    }
+
+    /* Sticky Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-soft {
+      display: inline-block;
+      padding: 0.125rem 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: 9999px;
+      background-color: var(--accent-soft);
+      color: #c92a4a;
+    }
+
+    .badge-rose {
+      display: inline-block;
+      padding: 0.125rem 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: 9999px;
+      background-color: rgba(217, 56, 90, 0.15);
+      color: var(--accent-deep);
+    }
+
+    .header-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin-top: 0.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .header-title {
+        font-size: 1.5rem;
+      }
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 auto;
+    }
+
+    @media (min-width: 640px) {
+      .search-wrap {
+        flex: 0 0 auto;
+        width: 16rem;
+      }
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.5rem 2rem 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--box-tint);
+      color: var(--ink-main);
+      font-family: inherit;
+    }
+
+    .search-input::placeholder {
+      color: #9c5a69;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-dark);
+      background-color: #ffffff;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      background-color: var(--accent-dark);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .clear-search-btn:hover {
+      background-color: var(--accent-deep);
+    }
+
+    .btn-outline {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-subtle);
+      background-color: #ffffff;
+      color: #c92a4a;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--box-tint);
+    }
+
+    .btn-primary {
+      padding: 0.5rem 0.875rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      border: none;
+      background-color: var(--accent-dark);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-deep);
+    }
+
+    .print-icon {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--accent-soft);
+      padding-bottom: 0.625rem;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+    }
+
+    .card-title-accent {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #c92a4a;
+    }
+
+    .step-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+      background-color: var(--box-tint);
+      color: var(--accent-dark);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .important-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+      background-color: var(--accent-soft);
+      color: #c92a4a;
+      white-space: nowrap;
+    }
+
+    .tip-box {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      background-color: var(--box-tint);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .note-box {
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      background-color: var(--box-tint);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.25rem;
+      padding: 0.375rem 0.625rem;
+    }
+
+    .warn-box {
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: #92400e;
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 0.25rem;
+      padding: 0.375rem 0.625rem;
+    }
+
+    .step-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 9999px;
+      background-color: var(--accent-dark);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Modulo 1 Banner */
+    .modulo-section {
+      background-color: #ffffff;
+      border-radius: 1rem;
+      border: 2px solid var(--accent-dark);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .modulo-banner {
+      background: linear-gradient(90deg, #c92a4a 0%, var(--accent-mid) 100%);
+      color: #ffffff;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .modulo-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .modulo-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      display: block;
+    }
+
+    .modulo-heading {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.025em;
+      margin-top: 0.125rem;
+    }
+
+    .questore-card {
+      background-color: var(--box-tint);
+      color: var(--ink-main);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--accent-dark);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--accent-dark);
+      padding-bottom: 0.375rem;
+    }
+
+    .section-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.375rem;
+      background-color: var(--accent-dark);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 0.025em;
+    }
+
+    .section-subtitle {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Character Box Grids */
     .char-grid {
       display: inline-flex;
       flex-wrap: wrap;
@@ -124,6 +573,26 @@
       border-color: #d9385a;
     }
 
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.375rem;
+      gap: 0.5rem;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .field-hint {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: #c92a4a;
+    }
+
     .field-num {
       display: inline-flex;
       align-items: center;
@@ -143,7 +612,108 @@
       display: none !important;
     }
 
+    /* Counter & Toggle Controls */
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background-color: var(--box-tint);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.25rem;
+      padding: 0.125rem 0.5rem;
+    }
+
+    .counter-btn {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 0.25rem;
+      background-color: var(--accent-dark);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.75rem;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .counter-btn:hover {
+      background-color: var(--accent-deep);
+    }
+
+    .counter-val {
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: "Courier New", Courier, monospace;
+      padding: 0 0.25rem;
+      color: var(--ink-main);
+    }
+
+    .auth-btn-active {
+      padding: 0.125rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      border-radius: 0.25rem;
+      background-color: var(--accent-dark);
+      color: #ffffff;
+      border: 1px solid var(--accent-dark);
+      cursor: pointer;
+    }
+
+    .auth-btn-inactive {
+      padding: 0.125rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      border-radius: 0.25rem;
+      background-color: var(--box-tint);
+      color: #c92a4a;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .sez8-panel {
+      border-radius: 0.75rem;
+      border: 2px solid var(--accent-dark);
+      background-color: var(--box-tint);
+      padding: 1rem;
+    }
+
+    .sez8-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--accent-dark);
+      border-radius: 0;
+      padding: 0.5rem 0.25rem;
+      font-size: 0.875rem;
+      color: var(--ink-main);
+      font-family: inherit;
+    }
+
+    .sez8-input:focus {
+      outline: none;
+      border-bottom-width: 2px;
+    }
+
     /* Postal receipt table */
+    .postal-section {
+      background-color: #ffffff;
+      border-radius: 1rem;
+      border: 2px solid #64748b;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .postal-banner {
+      background-color: #e2e8f0;
+      border-bottom: 2px solid #64748b;
+      padding: 1rem 1.25rem;
+      text-align: center;
+      color: #172033;
+    }
+
     .postal-table {
       width: 100%;
       border-collapse: collapse;
@@ -165,6 +735,22 @@
     }
 
     /* Yellow kit envelope table */
+    .yellow-section {
+      background-color: #fffdf0;
+      border-radius: 1rem;
+      border: 2px solid #d6a900;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .yellow-banner {
+      background-color: #ffdf35;
+      border-bottom: 2px solid #d6a900;
+      padding: 1rem 1.25rem;
+      text-align: center;
+      color: #3f3100;
+    }
+
     .yellow-kit-table {
       width: 100%;
       border-collapse: collapse;
@@ -217,14 +803,26 @@
       letter-spacing: 3px;
     }
 
+    .print-header-banner {
+      display: none;
+    }
+
     @media print {
       body {
         background-color: #ffffff !important;
         color: #000000 !important;
+        padding-bottom: 0;
       }
 
       .no-print {
         display: none !important;
+      }
+
+      .print-header-banner {
+        display: block;
+        padding: 1rem 1rem 0.5rem 1rem;
+        border-bottom: 2px solid #d9385a;
+        margin-bottom: 1rem;
       }
 
       .print-flat {
@@ -264,37 +862,37 @@
   </style>
 </head>
 
-<body class="min-h-screen pb-12">
+<body>
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#f5b8c6] shadow-sm no-print">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+  <header class="site-header no-print">
+    <div class="max-w-6xl px-4 py-3 header-inner">
 
       <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-block px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider rounded-full bg-[#ffe4ea] text-[#c92a4a]">
-            Fiumicino • Questura di Roma
+        <div class="badge-row">
+          <span class="badge-soft">
+            Fiumicino &bull; Questura di Roma
           </span>
 
-          <span class="inline-block px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider rounded-full bg-[#d9385a]/15 text-[#b82242]">
+          <span class="badge-rose">
             Motivo Religioso
           </span>
         </div>
 
-        <h1 class="text-xl sm:text-2xl font-bold text-[#2b0b12] mt-1">
-          Permesso di Soggiorno – RINNOVO Guide &amp; Modulo 1 Grid
+        <h1 class="header-title">
+          Permesso di Soggiorno &ndash; RINNOVO Guide &amp; Modulo 1 Grid
         </h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="header-controls">
 
-        <div class="relative flex-1 sm:w-64">
+        <div class="search-wrap">
           <input
             type="text"
             id="searchInput"
             placeholder="Filter field or item (e.g. 68, passport)..."
             aria-label="Filter fields or checklist items"
-            class="w-full pl-3 pr-8 py-2 text-sm rounded-lg border border-[#f5b8c6] bg-[#fff5f7] text-[#2b0b12] placeholder-[#9c5a69] focus:outline-none focus:border-[#d9385a] focus:bg-white"
+            class="search-input"
           />
 
           <button
@@ -302,7 +900,7 @@
             id="clearSearchBtn"
             title="Clear filter"
             aria-label="Clear filter"
-            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#d9385a] text-white text-xs font-bold flex items-center justify-center hover:bg-[#b82242]"
+            class="clear-search-btn hidden"
           >
             &times;
           </button>
@@ -312,7 +910,7 @@
           type="button"
           id="resetValuesBtn"
           title="Restore default example text"
-          class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-[#f5b8c6] bg-white text-[#c92a4a] hover:bg-[#fff5f7] transition"
+          class="btn-outline"
         >
           Reset Sample
         </button>
@@ -320,9 +918,9 @@
         <button
           type="button"
           onclick="window.print()"
-          class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#d9385a] text-white hover:bg-[#b82242] shadow-sm transition flex items-center gap-1.5"
+          class="btn-primary"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="print-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
           </svg>
           Print / Save PDF
@@ -333,62 +931,62 @@
   </header>
 
   <!-- PRINT TITLE -->
-  <div class="hidden print:block max-w-6xl mx-auto px-4 pt-4 pb-2 border-b-2 border-[#d9385a] mb-4">
-    <h1 class="text-2xl font-bold text-[#b82242]">
-      Permesso di Soggiorno RINNOVO – Motivo Religioso (Fiumicino / Roma)
+  <div class="print-header-banner max-w-6xl">
+    <h1 class="text-sm-2xl" style="font-weight:700;color:#b82242;">
+      Permesso di Soggiorno RINNOVO &ndash; Motivo Religioso (Fiumicino / Roma)
     </h1>
-    <p class="text-sm">Checklist &amp; Modulo 1 Visual Box Reference Sheet</p>
+    <p style="font-size:0.875rem;">Checklist &amp; Modulo 1 Visual Box Reference Sheet</p>
   </div>
 
-  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+  <main class="max-w-6xl px-4 pt-6 space-y-6">
 
     <!-- TOP CHECKLIST -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4" id="checklistSection">
 
       <!-- CARD 1 -->
-      <div class="bg-white rounded-xl border border-[#f5b8c6] shadow-sm p-5 print-flat searchable-card"
+      <div class="card p-5 print-flat searchable-card"
            data-search="poste italiane photocopies passport codice fiscale dichiarazione tessera sanitaria health insurance 126.46 30 80.46 16 marca da bollo">
 
-        <div class="flex items-center justify-between border-b border-[#ffe4ea] pb-2.5 mb-3">
-          <h2 class="text-base font-bold text-[#c92a4a]">
+        <div class="card-header-row">
+          <h2 class="card-title-accent">
             Photocopies to prepare to submit at POSTE ITALIANE
           </h2>
-          <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#fff5f7] text-[#d9385a] border border-[#f5b8c6]">
+          <span class="step-pill">
             Step 1
           </span>
         </div>
 
-        <ul class="space-y-2.5 text-sm">
+        <ul class="space-y-2.5" style="font-size:0.875rem;">
 
           <li class="doc-item flex items-start gap-2.5">
             <input type="checkbox" class="doc-check mt-0.5" id="chk1" />
-            <label for="chk1" class="cursor-pointer select-none"><span>Passport copy</span></label>
+            <label for="chk1" style="cursor:pointer;user-select:none;"><span>Passport copy</span></label>
           </li>
 
           <li class="doc-item flex items-start gap-2.5">
             <input type="checkbox" class="doc-check mt-0.5" id="chk2" />
-            <label for="chk2" class="cursor-pointer select-none"><span>Current Permesso di Soggiorno copy</span></label>
+            <label for="chk2" style="cursor:pointer;user-select:none;"><span>Current Permesso di Soggiorno copy</span></label>
           </li>
 
           <li class="doc-item flex items-start gap-2.5">
             <input type="checkbox" class="doc-check mt-0.5" id="chk3" />
-            <label for="chk3" class="cursor-pointer select-none"><span>Codice Fiscale copy</span></label>
+            <label for="chk3" style="cursor:pointer;user-select:none;"><span>Codice Fiscale copy</span></label>
           </li>
 
           <li class="doc-item flex items-start gap-2.5">
             <input type="checkbox" class="doc-check mt-0.5" id="chk4" />
-            <label for="chk4" class="cursor-pointer select-none"><span>Dichiarazione from the Religious Entity/Congregation</span></label>
+            <label for="chk4" style="cursor:pointer;user-select:none;"><span>Dichiarazione from the Religious Entity/Congregation</span></label>
           </li>
 
           <li class="doc-item flex items-start gap-2.5">
             <input type="checkbox" class="doc-check mt-0.5" id="chk5" />
-            <label for="chk5" class="cursor-pointer select-none"><span>Health Insurance / Tessera Sanitaria copy</span></label>
+            <label for="chk5" style="cursor:pointer;user-select:none;"><span>Health Insurance / Tessera Sanitaria copy</span></label>
           </li>
 
-          <li class="doc-item flex items-start gap-2.5 pt-2 border-t border-dashed border-[#f5b8c6]">
+          <li class="doc-item flex items-start gap-2.5 pt-2" style="border-top:1px dashed var(--border-subtle);">
             <input type="checkbox" class="doc-check mt-0.5" id="chk6" />
-            <label for="chk6" class="cursor-pointer select-none font-semibold text-[#b82242]">
-              <span>Prepare €126.46 total (€30.00 + €80.46 + €16.00 Marca da Bollo)</span>
+            <label for="chk6" style="cursor:pointer;user-select:none;font-weight:600;color:#b82242;">
+              <span>Prepare &euro;126.46 total (&euro;30.00 + &euro;80.46 + &euro;16.00 Marca da Bollo)</span>
             </label>
           </li>
 
@@ -396,65 +994,65 @@
       </div>
 
       <!-- CARD 2 -->
-      <div class="bg-white rounded-xl border border-[#f5b8c6] shadow-sm p-5 print-flat searchable-card"
+      <div class="card p-5 print-flat searchable-card"
            data-search="biometrics day first appointment questura 4 passport photos original documents postal receipt ricevuta assicurata">
 
-        <div class="flex items-center justify-between border-b border-[#ffe4ea] pb-2.5 mb-3">
-          <h2 class="text-base font-bold text-[#c92a4a]">
+        <div class="card-header-row">
+          <h2 class="card-title-accent">
             On the biometrics day / first appointment
           </h2>
-          <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#fff5f7] text-[#d9385a] border border-[#f5b8c6]">
+          <span class="step-pill">
             Step 2
           </span>
         </div>
 
-        <ul class="space-y-3 text-sm">
+        <ul class="space-y-3" style="font-size:0.875rem;">
 
           <li class="doc-item flex items-start gap-2.5">
             <input type="checkbox" class="doc-check mt-0.5" id="chk7" />
-            <label for="chk7" class="cursor-pointer select-none font-medium"><span>4 passport photos</span></label>
+            <label for="chk7" style="cursor:pointer;user-select:none;font-weight:500;"><span>4 passport photos</span></label>
           </li>
 
           <li class="doc-item flex items-start gap-2.5">
             <input type="checkbox" class="doc-check mt-0.5" id="chk8" />
-            <label for="chk8" class="cursor-pointer select-none font-medium">
+            <label for="chk8" style="cursor:pointer;user-select:none;font-weight:500;">
               <span>All original documents + Postal Receipt (<em>ricevuta assicurata</em>)</span>
             </label>
           </li>
 
         </ul>
 
-        <div class="mt-4 p-3 rounded-lg bg-[#fff5f7] border border-[#f5b8c6] text-xs text-[#8f1d37] leading-relaxed">
+        <div class="tip-box">
           <strong>Tip:</strong> Carry your original <em>ricevuta assicurata</em> together with your passport and expiring permit at all times while waiting for the new card.
         </div>
       </div>
 
       <!-- CARD 3 -->
-      <div class="bg-white rounded-xl border border-[#f5b8c6] shadow-sm p-5 print-flat searchable-card"
+      <div class="card p-5 print-flat searchable-card"
            data-search="how to sign black pen caps lock modulo 1 conti correnti postali ricevuta di accredito">
 
-        <div class="flex items-center justify-between border-b border-[#ffe4ea] pb-2.5 mb-3">
-          <h2 class="text-base font-bold text-[#c92a4a]">HOW TO SIGN</h2>
-          <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#ffe4ea] text-[#c92a4a]">
+        <div class="card-header-row">
+          <h2 class="card-title-accent">HOW TO SIGN</h2>
+          <span class="important-pill">
             Important
           </span>
         </div>
 
-        <ol class="space-y-3 text-sm font-medium text-[#2b0b12]">
+        <ol class="space-y-3" style="font-size:0.875rem;font-weight:500;color:var(--ink-main);">
 
           <li class="flex items-start gap-2.5">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#d9385a] text-white text-xs font-bold flex-shrink-0">1</span>
+            <span class="step-num-badge">1</span>
             <span>Black pen and all <strong>CAPS LOCK</strong></span>
           </li>
 
           <li class="flex items-start gap-2.5">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#d9385a] text-white text-xs font-bold flex-shrink-0">2</span>
+            <span class="step-num-badge">2</span>
             <span>Maintain only the <strong>Modulo 1</strong> and <strong>Conti Correnti Postali - ricevuta di Accredito</strong></span>
           </li>
 
         </ol>
 
-        <div class="mt-4 p-3 rounded-lg bg-[#fff5f7] border border-[#f5b8c6] text-xs text-[#c92a4a]">
+        <div class="tip-box" style="color:#c92a4a;">
           Click any editable field below (such as <strong>Cognome, Nome, Codice Fiscale, Passport, Email, Phone</strong>) to type your own details directly into the pink/red boxes.
         </div>
       </div>
@@ -462,31 +1060,31 @@
     </section>
 
     <!-- MODULO 1 -->
-    <section class="bg-white rounded-2xl border-2 border-[#d9385a] shadow-md overflow-hidden print-flat">
+    <section class="modulo-section print-flat">
 
-      <div class="bg-gradient-to-r from-[#c92a4a] to-[#e65c7a] text-white px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="modulo-banner">
 
         <div>
-          <span class="text-xs uppercase tracking-widest font-bold text-white/90 block">
+          <span class="modulo-kicker">
             Richiesta di Rinnovo del Permesso di Soggiorno
           </span>
 
-          <h2 class="text-2xl font-bold tracking-wide mt-0.5">
-            MODULO 1 — Character Box Reference
+          <h2 class="modulo-heading">
+            MODULO 1 &mdash; Character Box Reference
           </h2>
         </div>
 
         <!-- QUESTORE -->
-        <div class="bg-[#fff5f7] text-[#2b0b12] rounded-xl px-4 py-3 border-2 border-[#d9385a] shadow-sm flex flex-wrap items-center gap-4 searchable-card"
+        <div class="questore-card searchable-card"
              data-search="al signore questore di roma sigla provincia rm">
 
-          <div class="text-sm font-semibold text-[#8f1d37]">
+          <div style="font-size:0.875rem;font-weight:600;color:var(--ink-muted);">
             Al Signore Questore di
-            <span class="inline-block px-1 font-mono font-extrabold text-base tracking-widest text-[#0a0a0a]">ROMA</span>
+            <span style="display:inline-block;padding:0 0.25rem;font-family:'Courier New',Courier,monospace;font-weight:800;font-size:1rem;letter-spacing:0.1em;color:#0a0a0a;">ROMA</span>
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase text-[#c92a4a]">Sigla Provincia</span>
+            <span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#c92a4a;">Sigla Provincia</span>
             <div class="char-grid" data-fixed="RM" data-len="2"></div>
           </div>
 
@@ -498,12 +1096,12 @@
         <!-- SEZIONE 1 -->
         <div class="space-y-3" id="sezione1">
 
-          <div class="flex items-center gap-2 border-b-2 border-[#d9385a] pb-1.5">
-            <span class="px-3 py-1 rounded-md bg-[#d9385a] text-white font-bold text-sm tracking-wide">
+          <div class="section-divider">
+            <span class="section-badge">
               SEZIONE 1
             </span>
-            <span class="text-xs sm:text-sm font-semibold text-[#8f1d37]">
-              Dati della Richiesta e Generalità Principali
+            <span class="section-subtitle">
+              Dati della Richiesta e Generalit&agrave; Principali
             </span>
           </div>
 
@@ -511,81 +1109,81 @@
 
             <!-- FIELD 5 -->
             <div class="mod-field searchable-card" data-search="5 sigla provincia rm">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">5</span>Provincia</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">RM</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">5</span>Provincia</span>
+                <span class="field-hint">RM</span>
               </div>
               <div class="char-grid" data-fixed="RM" data-len="2"></div>
             </div>
 
             <!-- FIELD 9 -->
             <div class="mod-field searchable-card" data-search="9 x rinnovo">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">9</span>Rinnovo (Mark X)</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">X</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">9</span>Rinnovo (Mark X)</span>
+                <span class="field-hint">X</span>
               </div>
               <div class="char-grid" data-fixed="X" data-len="1"></div>
             </div>
 
             <!-- FIELD 3 -->
             <div class="mod-field md:col-span-2 lg:col-span-3 searchable-card" data-search="3 cognome surname last name">
-              <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">3</span>COGNOME (Surname)</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">Click boxes to type your surname</span>
+              <div class="field-header flex-wrap">
+                <span class="field-label"><span class="field-num">3</span>COGNOME (Surname)</span>
+                <span class="field-hint no-print">Click boxes to type your surname</span>
               </div>
               <div class="char-grid-wrapper" data-editable="cognome" data-default="COGNOME" data-len="24"></div>
             </div>
 
             <!-- FIELD 4 -->
             <div class="mod-field md:col-span-2 lg:col-span-3 searchable-card" data-search="4 nome given name first name">
-              <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">4</span>NOME (First &amp; Middle Name)</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">Click boxes to type your given name</span>
+              <div class="field-header flex-wrap">
+                <span class="field-label"><span class="field-num">4</span>NOME (First &amp; Middle Name)</span>
+                <span class="field-hint no-print">Click boxes to type your given name</span>
               </div>
               <div class="char-grid-wrapper" data-editable="nome" data-default="NOME" data-len="24"></div>
             </div>
 
             <!-- FIELD 6 -->
             <div class="mod-field md:col-span-2 searchable-card" data-search="6 comune fiumicino">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">6</span>Comune</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">FIUMICINO</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">6</span>Comune</span>
+                <span class="field-hint">FIUMICINO</span>
               </div>
               <div class="char-grid" data-fixed="FIUMICINO" data-len="14"></div>
             </div>
 
             <!-- FIELD 14 -->
             <div class="mod-field searchable-card" data-search="14 x">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">14</span>Mark X</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">X</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">14</span>Mark X</span>
+                <span class="field-hint">X</span>
               </div>
               <div class="char-grid" data-fixed="X" data-len="1"></div>
             </div>
 
             <!-- FIELD 16 -->
             <div class="mod-field searchable-card" data-search="16 20 motivi religiosi">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">16</span>Codice Motivo</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">20 (for Motivi Religiosi)</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">16</span>Codice Motivo</span>
+                <span class="field-hint">20 (for Motivi Religiosi)</span>
               </div>
               <div class="char-grid" data-fixed="20" data-len="2"></div>
             </div>
 
             <!-- FIELD 18 -->
             <div class="mod-field searchable-card" data-search="18 numero permesso permit number">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">18</span>NUMERO PERMESSO</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">Editable sample</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">18</span>NUMERO PERMESSO</span>
+                <span class="field-hint no-print">Editable sample</span>
               </div>
               <div class="char-grid-wrapper" data-editable="permesso_sample" data-default="IT2026001234567" data-len="15"></div>
             </div>
 
             <!-- FIELD 19 -->
             <div class="mod-field searchable-card" data-search="19 20 motivi religiosi">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">19</span>Codice Motivo</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">20 (for Motivi Religiosi)</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">19</span>Codice Motivo</span>
+                <span class="field-hint">20 (for Motivi Religiosi)</span>
               </div>
               <div class="char-grid" data-fixed="20" data-len="2"></div>
             </div>
@@ -596,11 +1194,11 @@
         <!-- SEZIONE 2 -->
         <div class="space-y-3" id="sezione2">
 
-          <div class="flex items-center gap-2 border-b-2 border-[#d9385a] pb-1.5">
-            <span class="px-3 py-1 rounded-md bg-[#d9385a] text-white font-bold text-sm tracking-wide">
+          <div class="section-divider">
+            <span class="section-badge">
               SEZIONE 2
             </span>
-            <span class="text-xs sm:text-sm font-semibold text-[#8f1d37]">
+            <span class="section-subtitle">
               Documentazione Allegata, Data e Firma
             </span>
           </div>
@@ -609,59 +1207,53 @@
 
             <!-- FIELD 22 -->
             <div class="mod-field searchable-card" data-search="22 01">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">22</span>Codice</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">01</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">22</span>Codice</span>
+                <span class="field-hint">01</span>
               </div>
               <div class="char-grid" data-fixed="01" data-len="2"></div>
             </div>
 
             <!-- FIELD 23 -->
             <div class="mod-field searchable-card" data-search="23 x">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">23</span>Mark X</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">X</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">23</span>Mark X</span>
+                <span class="field-hint">X</span>
               </div>
               <div class="char-grid" data-fixed="X" data-len="1"></div>
             </div>
 
             <!-- FIELD 25 -->
             <div class="mod-field searchable-card" data-search="25 8 modulo 1 total number of photocopies">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">25</span>Totale Fogli</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">8 + photocopies</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">25</span>Totale Fogli</span>
+                <span class="field-hint">8 + photocopies</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
                 <div class="char-grid" id="fogliTotalGrid" data-fixed="08" data-len="2"></div>
 
-                <div class="flex items-center gap-1 no-print bg-[#fff5f7] border border-[#f5b8c6] rounded px-2 py-0.5">
-                  <span class="text-[11px] font-semibold text-[#8f1d37]">Copies:</span>
+                <div class="counter-pill no-print">
+                  <span style="font-size:0.6875rem;font-weight:600;color:var(--ink-muted);">Copies:</span>
 
-                  <button type="button" id="decCopiesBtn"
-                    class="w-5 h-5 rounded bg-[#d9385a] text-white font-bold text-xs flex items-center justify-center hover:bg-[#b82242]">
-                    -
-                  </button>
+                  <button type="button" id="decCopiesBtn" class="counter-btn">-</button>
 
-                  <span id="copiesCountLabel" class="text-xs font-bold font-mono px-1 text-[#2b0b12]">0</span>
+                  <span id="copiesCountLabel" class="counter-val">0</span>
 
-                  <button type="button" id="incCopiesBtn"
-                    class="w-5 h-5 rounded bg-[#d9385a] text-white font-bold text-xs flex items-center justify-center hover:bg-[#b82242]">
-                    +
-                  </button>
+                  <button type="button" id="incCopiesBtn" class="counter-btn">+</button>
                 </div>
               </div>
 
-              <p class="mt-1.5 text-[11px] text-[#8f1d37]">
+              <p class="mt-1.5" style="font-size:0.6875rem;color:var(--ink-muted);">
                 <strong>8</strong> (Modulo 1) + (total number of photocopies)
               </p>
             </div>
 
             <!-- FIELD 28 -->
             <div class="mod-field md:col-span-2 searchable-card" data-search="28 date of submission dd mm yyyy">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">28</span>Date of Submission</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">DD / MM / YYYY</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">28</span>Date of Submission</span>
+                <span class="field-hint no-print">DD / MM / YYYY</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-1">
@@ -675,16 +1267,16 @@
 
             <!-- FIELD 29 -->
             <div class="mod-field searchable-card" data-search="29 sign firma">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">29</span>Sign</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">Signature</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">29</span>Sign</span>
+                <span class="field-hint">Signature</span>
               </div>
 
-              <p class="mb-1 text-[11px] font-semibold text-[#111111]">
-                Sign inside the box in black ink — signature only, not over the printed name.
+              <p class="mb-1" style="font-size:0.6875rem;font-weight:600;color:#111111;">
+                Sign inside the box in black ink &mdash; signature only, not over the printed name.
               </p>
 
-              <div class="min-h-[82px] border-[1.5px] border-[#d9385a] rounded-sm bg-white"></div>
+              <div style="min-height:82px;border:1.5px solid #d9385a;border-radius:2px;background:#ffffff;"></div>
             </div>
 
           </div>
@@ -693,11 +1285,11 @@
         <!-- SEZIONE 3 -->
         <div class="space-y-3" id="sezione3">
 
-          <div class="flex items-center gap-2 border-b-2 border-[#d9385a] pb-1.5">
-            <span class="px-3 py-1 rounded-md bg-[#d9385a] text-white font-bold text-sm tracking-wide">
+          <div class="section-divider">
+            <span class="section-badge">
               SEZIONE 3
             </span>
-            <span class="text-xs sm:text-sm font-semibold text-[#8f1d37]">
+            <span class="section-subtitle">
               Dati Anagrafici (Codice Fiscale, Nascita, Cittadinanza)
             </span>
           </div>
@@ -706,36 +1298,36 @@
 
             <!-- FIELD 31 -->
             <div class="mod-field md:col-span-2 lg:col-span-3 searchable-card" data-search="31 codice fiscale tax code">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">31</span>CODICE FISCALE (16 Characters)</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">Click boxes to enter your 16-char Codice Fiscale</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">31</span>CODICE FISCALE (16 Characters)</span>
+                <span class="field-hint no-print">Click boxes to enter your 16-char Codice Fiscale</span>
               </div>
               <div class="char-grid-wrapper" data-editable="cf_sample" data-default="RSSMNL97A41Z216E" data-len="16"></div>
             </div>
 
             <!-- FIELD 32 -->
             <div class="mod-field searchable-card" data-search="32 l single stato civile">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">32</span>Stato Civile</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">L (Single)</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">32</span>Stato Civile</span>
+                <span class="field-hint">L (Single)</span>
               </div>
               <div class="char-grid" data-fixed="L" data-len="1"></div>
             </div>
 
             <!-- FIELD 33 -->
             <div class="mod-field searchable-card" data-search="33 m male sesso">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">33</span>Sesso</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">M (Male)</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">33</span>Sesso</span>
+                <span class="field-hint">M (Male)</span>
               </div>
               <div class="char-grid" data-fixed="M" data-len="1"></div>
             </div>
 
             <!-- FIELD 34 -->
             <div class="mod-field searchable-card" data-search="34 birthday data di nascita dd mm yyyy">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">34</span>Birthday</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">DD / MM / YYYY</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">34</span>Birthday</span>
+                <span class="field-hint no-print">DD / MM / YYYY</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-1">
@@ -749,33 +1341,33 @@
 
             <!-- FIELD 35 -->
             <div class="mod-field searchable-card" data-search="35 phl philippines stato nascita">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">35</span>Stato di Nascita</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">PHL (Philippines)</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">35</span>Stato di Nascita</span>
+                <span class="field-hint">PHL (Philippines)</span>
               </div>
               <div class="char-grid" data-fixed="PHL" data-len="3"></div>
             </div>
 
             <!-- FIELD 36 -->
             <div class="mod-field searchable-card" data-search="36 phl philippines cittadinanza">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">36</span>Cittadinanza</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">PHL (Philippines)</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">36</span>Cittadinanza</span>
+                <span class="field-hint">PHL (Philippines)</span>
               </div>
               <div class="char-grid" data-fixed="PHL" data-len="3"></div>
             </div>
 
             <!-- FIELD 38 -->
             <div class="mod-field md:col-span-2 lg:col-span-3 searchable-card" data-search="38 city cag de oro city cagayan de oro city birth place">
-              <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">38</span>CITY (Place of Birth)</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">Click boxes to edit city</span>
+              <div class="field-header flex-wrap">
+                <span class="field-label"><span class="field-num">38</span>CITY (Place of Birth)</span>
+                <span class="field-hint no-print">Click boxes to edit city</span>
               </div>
 
               <div class="char-grid-wrapper" data-editable="birth_city" data-default="CAG DE ORO CITY" data-len="24"></div>
 
-              <p class="mt-2 text-xs text-[#8f1d37] bg-[#fff5f7] border border-[#f5b8c6] rounded px-2.5 py-1.5">
-                <strong>Note:</strong> Check your passport copy — write <strong>only what is written</strong> on your passport (e.g., <strong>CAG DE ORO CITY</strong> for CAGAYAN DE ORO CITY).
+              <p class="note-box">
+                <strong>Note:</strong> Check your passport copy &mdash; write <strong>only what is written</strong> on your passport (e.g., <strong>CAG DE ORO CITY</strong> for CAGAYAN DE ORO CITY).
               </p>
             </div>
 
@@ -785,11 +1377,11 @@
         <!-- SEZIONE 4 -->
         <div class="space-y-3" id="sezione4">
 
-          <div class="flex items-center gap-2 border-b-2 border-[#d9385a] pb-1.5">
-            <span class="px-3 py-1 rounded-md bg-[#d9385a] text-white font-bold text-sm tracking-wide">
+          <div class="section-divider">
+            <span class="section-badge">
               SEZIONE 4
             </span>
-            <span class="text-xs sm:text-sm font-semibold text-[#8f1d37]">
+            <span class="section-subtitle">
               Estremi del Passaporto
             </span>
           </div>
@@ -798,27 +1390,27 @@
 
             <!-- FIELD 40 -->
             <div class="mod-field searchable-card" data-search="40 x passaporto">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">40</span>Passaporto (Mark X)</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">X</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">40</span>Passaporto (Mark X)</span>
+                <span class="field-hint">X</span>
               </div>
               <div class="char-grid" data-fixed="X" data-len="1"></div>
             </div>
 
             <!-- FIELD 44 -->
             <div class="mod-field md:col-span-2 searchable-card" data-search="44 passport number numero passaporto">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">44</span>PASSPORT NUMBER</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">Click boxes to enter passport no.</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">44</span>PASSPORT NUMBER</span>
+                <span class="field-hint no-print">Click boxes to enter passport no.</span>
               </div>
               <div class="char-grid-wrapper" data-editable="passport_no_sample" data-default="P1234567A" data-len="14"></div>
             </div>
 
             <!-- FIELD 45 -->
             <div class="mod-field md:col-span-2 searchable-card" data-search="45 expiration date scadenza passaporto dd mm yyyy">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">45</span>Expiration Date</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">DD / MM / YYYY</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">45</span>Expiration Date</span>
+                <span class="field-hint no-print">DD / MM / YYYY</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-1">
@@ -832,26 +1424,23 @@
 
             <!-- FIELD 46 -->
             <div class="mod-field searchable-card" data-search="46 01 government 02 embassy rilasciato da">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">46</span>Rilasciato da</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">46</span>Rilasciato da</span>
 
                 <div class="flex items-center gap-1 no-print">
-                  <button type="button" id="btnAuth01"
-                    class="px-2 py-0.5 text-[11px] font-bold rounded bg-[#d9385a] text-white">01</button>
-
-                  <button type="button" id="btnAuth02"
-                    class="px-2 py-0.5 text-[11px] font-bold rounded bg-[#fff5f7] text-[#c92a4a] border border-[#f5b8c6]">02</button>
+                  <button type="button" id="btnAuth01" class="auth-btn-active">01</button>
+                  <button type="button" id="btnAuth02" class="auth-btn-inactive">02</button>
                 </div>
               </div>
 
               <div class="flex items-center gap-2.5">
                 <div class="char-grid" id="authCodeGrid" data-fixed="01" data-len="2"></div>
-                <span id="authCodeDesc" class="text-xs font-semibold text-[#2b0b12]">
+                <span id="authCodeDesc" style="font-size:0.75rem;font-weight:600;color:var(--ink-main);">
                   <strong>01</strong> (from the GOVERNMENT)
                 </span>
               </div>
 
-              <p class="mt-1.5 text-[11px] text-[#8f1d37]">
+              <p class="mt-1.5" style="font-size:0.6875rem;color:var(--ink-muted);">
                 <strong>01</strong> (from the GOVERNMENT) or <strong>02</strong> (if from the EMBASSY)
               </p>
             </div>
@@ -862,11 +1451,11 @@
         <!-- SEZIONE 7 -->
         <div class="space-y-3" id="sezione7">
 
-          <div class="flex items-center gap-2 border-b-2 border-[#d9385a] pb-1.5">
-            <span class="px-3 py-1 rounded-md bg-[#d9385a] text-white font-bold text-sm tracking-wide">
+          <div class="section-divider">
+            <span class="section-badge">
               SEZIONE 7
             </span>
-            <span class="text-xs sm:text-sm font-semibold text-[#8f1d37]">
+            <span class="section-subtitle">
               Residenza / Domicilio a Fiumicino e Contatti
             </span>
           </div>
@@ -875,67 +1464,67 @@
 
             <!-- FIELD 66 -->
             <div class="mod-field searchable-card" data-search="66 rm provincia">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">66</span>Provincia</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">RM</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">66</span>Provincia</span>
+                <span class="field-hint">RM</span>
               </div>
               <div class="char-grid" data-fixed="RM" data-len="2"></div>
             </div>
 
             <!-- FIELD 67 -->
             <div class="mod-field searchable-card" data-search="67 fiumicino comune">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">67</span>Comune</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">FIUMICINO</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">67</span>Comune</span>
+                <span class="field-hint">FIUMICINO</span>
               </div>
               <div class="char-grid" data-fixed="FIUMICINO" data-len="12"></div>
             </div>
 
             <!-- FIELD 72 -->
             <div class="mod-field searchable-card" data-search="72 00054 cap fiumicino">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">72</span>CAP (Postal Code)</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">00054 (Fiumicino)</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">72</span>CAP (Postal Code)</span>
+                <span class="field-hint">00054 (Fiumicino)</span>
               </div>
               <div class="char-grid" data-fixed="00054" data-len="5"></div>
             </div>
 
             <!-- FIELD 68 -->
             <div class="mod-field md:col-span-2 lg:col-span-2 searchable-card" data-search="68 via del casale di santa lucia address">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">68</span>Indirizzo (Street Address)</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">VIA DEL CASALE DI SANTA LUCIA</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">68</span>Indirizzo (Street Address)</span>
+                <span class="field-hint">VIA DEL CASALE DI SANTA LUCIA</span>
               </div>
               <div class="char-grid" data-fixed="VIA DEL CASALE DI SANTA LUCIA" data-len="29"></div>
             </div>
 
             <!-- FIELD 69 -->
             <div class="mod-field searchable-card" data-search="69 48 37 comune di fiumicino numero civico">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">69</span>Numero Civico</span>
-                <span class="text-[11px] font-semibold text-[#c92a4a]">48</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">69</span>Numero Civico</span>
+                <span class="field-hint">48</span>
               </div>
               <div class="char-grid" data-fixed="48" data-len="4"></div>
 
-              <p class="mt-2 text-xs text-[#92400e] bg-[#fffbeb] border border-[#fde68a] rounded px-2.5 py-1.5">
+              <p class="warn-box">
                 <strong>Important:</strong> Do <strong>not</strong> use 37 because <strong>48</strong> is the official address according to the <strong>COMUNE di FIUMICINO</strong>.
               </p>
             </div>
 
             <!-- FIELD 73 -->
             <div class="mod-field md:col-span-2 lg:col-span-3 searchable-card" data-search="73 email putyour-email@yourmail.com">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">73</span>Email Address</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">Click boxes to enter your email</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">73</span>Email Address</span>
+                <span class="field-hint no-print">Click boxes to enter your email</span>
               </div>
               <div class="char-grid-wrapper" data-editable="email" data-default="PUTYOUR-EMAIL@YOURMAIL.COM" data-len="30"></div>
             </div>
 
             <!-- FIELD 75 -->
             <div class="mod-field md:col-span-2 lg:col-span-3 searchable-card" data-search="75 phone +39 3781234567 cellulare">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-[#2b0b12]"><span class="field-num">75</span>Telephone / Mobile (+39)</span>
-                <span class="text-[11px] text-[#c92a4a] font-medium no-print">Click boxes to enter your mobile number</span>
+              <div class="field-header">
+                <span class="field-label"><span class="field-num">75</span>Telephone / Mobile (+39)</span>
+                <span class="field-hint no-print">Click boxes to enter your mobile number</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5">
@@ -952,35 +1541,34 @@
         <div class="space-y-3 searchable-card" id="sezione8"
              data-search="sezione 8 outside fiumicino oristano cagliari current address">
 
-          <div class="flex items-center justify-between border-b-2 border-[#d9385a] pb-1.5">
+          <div class="section-divider justify-between">
 
             <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-md bg-[#d9385a] text-white font-bold text-sm tracking-wide">
+              <span class="section-badge">
                 SEZIONE 8
               </span>
 
-              <span class="text-xs sm:text-sm font-semibold text-[#8f1d37]">
+              <span class="section-subtitle">
                 Recapito Alternativo (Solo se fuori Fiumicino)
               </span>
             </div>
 
-            <button type="button" id="toggleSez8Btn"
-              class="no-print px-2.5 py-1 text-xs font-bold rounded bg-[#fff5f7] text-[#c92a4a] border border-[#f5b8c6] hover:bg-[#ffe4ea]">
+            <button type="button" id="toggleSez8Btn" class="btn-outline no-print">
               Hide / Show Boxes
             </button>
           </div>
 
-          <div class="rounded-xl border-2 border-[#d9385a] bg-[#fff5f7] p-4 space-y-3">
+          <div class="sez8-panel space-y-3">
 
             <div class="flex items-start gap-2.5">
-              <span class="px-2 py-0.5 rounded bg-[#d9385a] text-white text-xs font-bold uppercase tracking-wider mt-0.5">
+              <span style="padding:0.125rem 0.5rem;border-radius:0.25rem;background:var(--accent-dark);color:#ffffff;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-top:0.125rem;">
                 Note
               </span>
 
-              <p class="text-sm font-bold text-[#2b0b12]">
+              <p style="font-size:0.875rem;font-weight:700;color:var(--ink-main);">
                 ONLY ANSWER IF YOU ARE OUTSIDE FIUMICINO
 
-                <span class="block font-normal text-xs sm:text-sm text-[#8f1d37] mt-0.5">
+                <span style="display:block;font-weight:400;font-size:0.8125rem;color:var(--ink-muted);margin-top:0.125rem;">
                   (Put current address you are residing outside Fiumicino, e.g., ORISTANO / CAGLIARI etc.)
                 </span>
               </p>
@@ -988,24 +1576,24 @@
 
             <div id="sez8FieldsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
 
-              <div class="bg-white rounded-lg p-3 border border-[#f5b8c6]">
-                <span class="block text-xs font-bold text-[#c92a4a] mb-1.5">
-                  Comune / Città (Optional)
+              <div class="card p-3">
+                <span style="display:block;font-size:0.75rem;font-weight:700;color:#c92a4a;margin-bottom:0.375rem;">
+                  Comune / Citt&agrave; (Optional)
                 </span>
 
                 <input type="text" id="sez8CityInput" maxlength="40"
                   autocomplete="address-level2" aria-label="Comune / Città"
-                  class="w-full bg-transparent border-0 border-b border-[#d9385a] rounded-none px-1 py-2 text-sm text-[#2b0b12] focus:outline-none focus:border-b-2" />
+                  class="sez8-input" />
               </div>
 
-              <div class="bg-white rounded-lg p-3 border border-[#f5b8c6]">
-                <span class="block text-xs font-bold text-[#c92a4a] mb-1.5">
+              <div class="card p-3">
+                <span style="display:block;font-size:0.75rem;font-weight:700;color:#c92a4a;margin-bottom:0.375rem;">
                   Indirizzo / Via e N. Civico (Optional)
                 </span>
 
                 <input type="text" id="sez8AddressInput" maxlength="80"
                   autocomplete="street-address" aria-label="Indirizzo / Via e N. Civico"
-                  class="w-full bg-transparent border-0 border-b border-[#d9385a] rounded-none px-1 py-2 text-sm text-[#2b0b12] focus:outline-none focus:border-b-2" />
+                  class="sez8-input" />
               </div>
 
             </div>
@@ -1020,14 +1608,14 @@
     ====================================================== -->
 
     <section id="ricevutaAccredito"
-      class="bg-white rounded-2xl border-2 border-[#64748b] shadow-md overflow-hidden print-flat searchable-card"
+      class="postal-section print-flat searchable-card"
       data-search="conti correnti postali ricevuta accredito euro 80,46 importo lettere eseguito da residenti via piazza cap localita fiumicino">
 
-      <div class="bg-[#e2e8f0] border-b-2 border-[#64748b] px-5 py-4 text-center text-[#172033]">
-        <h2 class="text-lg sm:text-xl font-extrabold tracking-wide uppercase">
+      <div class="postal-banner">
+        <h2 style="font-size:1.125rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;font-family:Arial,sans-serif;">
           CONTI CORRENTI POSTALI
         </h2>
-        <p class="text-sm font-bold mt-1">
+        <p style="font-size:0.875rem;font-weight:700;margin-top:0.25rem;">
           Ricevuta di Accredito
         </p>
       </div>
@@ -1046,11 +1634,11 @@
 
                   <div class="char-grid" data-fixed="00000080" data-len="8"></div>
 
-                  <span class="font-bold text-lg">,</span>
+                  <span style="font-weight:700;font-size:1.125rem;">,</span>
 
                   <div class="char-grid" data-fixed="46" data-len="2"></div>
 
-                  <span class="text-xs text-slate-500 ml-1">(80,46)</span>
+                  <span style="font-size:0.75rem;color:#64748b;" class="ml-1">(80,46)</span>
                 </div>
               </td>
             </tr>
@@ -1059,7 +1647,7 @@
             <tr>
               <td colspan="2">
                 <div class="postal-label">IMPORTO IN LETTERE</div>
-                <div class="font-mono font-bold tracking-wide">
+                <div style="font-family:'Courier New',Courier,monospace;font-weight:700;letter-spacing:0.05em;">
                   OTTANTA / 46
                 </div>
               </td>
@@ -1116,12 +1704,12 @@
     ====================================================== -->
 
     <section id="bustaKitGialla"
-      class="bg-[#fffdf0] rounded-2xl border-2 border-[#d6a900] shadow-md overflow-hidden print-flat searchable-card"
+      class="yellow-section print-flat searchable-card"
       data-search="yellow kit envelope questura roma cap 00193 via del mascherino localita roma provincia rm">
 
-      <div class="bg-[#ffdf35] border-b-2 border-[#d6a900] px-5 py-4 text-center text-[#3f3100]">
-        <h2 class="text-lg sm:text-xl font-extrabold tracking-wide uppercase">
-          BUSTA KIT — INDIRIZZO QUESTURA
+      <div class="yellow-banner">
+        <h2 style="font-size:1.125rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;font-family:Arial,sans-serif;">
+          BUSTA KIT &mdash; INDIRIZZO QUESTURA
         </h2>
       </div>
 
@@ -1132,10 +1720,10 @@
 
             <!-- QUESTURA -->
             <tr>
-              <td colspan="2" class="bg-[#fff9c4]">
+              <td colspan="2" style="background:#fff9c4;">
                 <strong>
                   Al Signor Questura di
-                  <span class="font-extrabold">ROMA</span>
+                  <span style="font-weight:800;">ROMA</span>
                 </strong>
               </td>
             </tr>
@@ -1154,7 +1742,7 @@
                   <span>3</span>
                 </div>
 
-                <p class="mt-2 text-[11px] leading-snug text-[#725900]">
+                <p class="mt-2" style="font-size:11px;line-height:1.35;color:#725900;">
                   *ROMA via del Mascherino
                 </p>
               </td>
@@ -1205,7 +1793,7 @@
 
           const ch = text[i] || '';
 
-          box.textContent = ch === ' ' ? '\u00A0' : ch;
+          box.textContent = ch === ' ' ? ' ' : ch;
 
           grid.appendChild(box);
         }
@@ -1273,7 +1861,7 @@
 
             const ch = val[i] || '';
 
-            boxes[i].textContent = ch === ' ' ? '\u00A0' : ch;
+            boxes[i].textContent = ch === ' ' ? ' ' : ch;
 
             if (isFocused && i === caretIdx) {
               boxes[i].classList.add('active-caret');
@@ -1426,17 +2014,17 @@
 
           authDesc.innerHTML = '<strong>01</strong> (from the GOVERNMENT)';
 
-          btn01.className = 'px-2 py-0.5 text-[11px] font-bold rounded bg-[#d9385a] text-white';
+          btn01.className = 'auth-btn-active';
 
-          btn02.className = 'px-2 py-0.5 text-[11px] font-bold rounded bg-[#fff5f7] text-[#c92a4a] border border-[#f5b8c6]';
+          btn02.className = 'auth-btn-inactive';
 
         } else {
 
           authDesc.innerHTML = '<strong>02</strong> (if from the EMBASSY)';
 
-          btn02.className = 'px-2 py-0.5 text-[11px] font-bold rounded bg-[#d9385a] text-white';
+          btn02.className = 'auth-btn-active';
 
-          btn01.className = 'px-2 py-0.5 text-[11px] font-bold rounded bg-[#fff5f7] text-[#c92a4a] border border-[#f5b8c6]';
+          btn01.className = 'auth-btn-inactive';
         }
       }
 

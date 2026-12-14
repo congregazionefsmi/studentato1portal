@@ -1,6 +1,6 @@
 {
-    "name": "Studentato 1 Portal",
-    "short_name": "Studentato 1",
+    "name": "Studentato FSMI",
+    "short_name": "Studentato FSMI",
     "start_url": "./",
     "display": "standalone",
     "background_color": "#eaf6ff",

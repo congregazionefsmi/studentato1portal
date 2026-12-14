@@ -447,7 +447,7 @@
                 <span class="app-bar-logo" id="app-bar-logo" aria-hidden="true">
                     <img src="icons/app-icon-192.png" alt="Studentato 1 Portal">
                 </span>
-                <span class="app-bar-title" id="app-bar-title">Studentato FSMI Portal</span>
+                <span class="app-bar-title" id="app-bar-title">Studentato FSMI</span>
             </div>
             <span class="app-bar-meta" id="live-date-pill">Porto Fiumicino · 2026</span>
         </div>
@@ -455,14 +455,6 @@
 
     <div id="portal-viewport">
         <main class="home-view" id="home-view">
-            <section class="home-hero">
-                <h1>Studentato FSMI Portal</h1>
-                <p class="hero-subtitle">Congregazione dei Figli di Santa Maria Immacolata</p>
-                <p class="subtitle">
-                    <span>Porto Fiumicino</span>
-                    <span>2026</span>
-                </p>
-            </section>
 
             <nav class="app-grid" id="app-grid" aria-label="Applicazioni e Risorse">
                 <a href="compendio/index.html" data-mode="frame">
@@ -477,7 +469,7 @@
                     <p>Canti &amp; Spartiti</p>
                 </a>
 
-                <a href="https://congregazionefsmi.github.io/orario" data-mode="frame">
+                <a href="net/orario/index.html" data-mode="frame">
                     <span class="emoji">🗓️</span>
                     <h3>Orario</h3>
                     <p>Liturgia · Cucina<br>Assistente · Teologia</p>
@@ -513,31 +505,36 @@
                     <p>Elenco Fratelli</p>
                 </a>
 
+
+                <a href="archive/index.html" data-mode="frame">
+                    <span class="emoji">🗂️</span>
+                    <h3>Archivio</h3>
+                    <p>Risorse &amp; Note</p>
+                </a>
+
+
+                <a href="dirittocanonico/index.html" data-mode="frame">
+                    <span class="emoji">⚖️</span>
+                    <h3>Diritto Canonico</h3>
+                    <p>Canon law materials</p>
+                </a>
+
+                <a href="cache-manager.html" data-mode="frame">
+                    <span class="emoji">🔄</span>
+                    <h3>Cache Manager</h3>
+                    <p>Update App</p>
+                </a>
+
                 <a href="compendio/about.html" data-mode="frame">
                     <span class="emoji">ℹ️</span>
                     <h3>About</h3>
                     <p>Informazioni App</p>
                 </a>
 
-                <a href="compendio/archivio.html" data-mode="frame">
-                    <span class="emoji">🗂️</span>
-                    <h3>Archivio</h3>
-                    <p>Risorse &amp; Note</p>
-                </a>
 
-                <a href="https://congregazionefsmi.github.io/dirittocanonico/" data-mode="frame" class="wide-card">
-                    <span class="emoji">⚖️</span>
-                    <h3>Diritto Canonico</h3>
-                    <p>Canon law materials</p>
-                </a>
             </nav>
-
-            <footer>
-                <p class="subtitle">
-                    Seminaristi dei Figli di Santa Maria Immacolata<br>
-                    Porto Fiumicino • 2026
-                </p>
-            </footer>
+        
+            
         </main>
 
         <div class="frame-view" id="frame-pool"></div>
@@ -584,6 +581,17 @@
             return (place || "").split("#")[0];
         }
 
+        function isNonIndexMainRoute(route) {
+            if (!route || /^https?:\/\//i.test(route.rootHref)) return false;
+            const cleanRoot = stripHash(normalizeIndexPath(route.rootHref));
+            const fileName = cleanRoot.split("/").pop() || "";
+            return Boolean(fileName) && fileName !== "index.html";
+        }
+
+        function getSectionMainPlace(route) {
+            return normalizeIndexPath(route.rootHref);
+        }
+
         function syncHashOnly(hashStr) {
             if (window.location.hash !== hashStr) {
                 history.replaceState(history.state || { portal: true }, "", hashStr);
@@ -624,9 +632,11 @@
         }
 
         function getSectionStack(route) {
+            const mainPlace = getSectionMainPlace(route);
             if (!sectionStacks.has(route.rootHref)) {
                 const saved = sessionStorage.getItem(`frame_last_${route.rootHref}`);
-                const initial = saved ? [normalizeIndexPath(saved)] : [route.rootHref];
+                const normalizedSaved = saved ? normalizeIndexPath(saved) : mainPlace;
+                const initial = normalizedSaved === mainPlace ? [mainPlace] : [mainPlace, normalizedSaved];
                 sectionStacks.set(route.rootHref, initial);
             }
             return sectionStacks.get(route.rootHref);
@@ -635,7 +645,18 @@
         function recordSectionPlace(route, relPlace) {
             if (!route || !relPlace || /^https?:\/\//i.test(relPlace)) return;
             const normalized = normalizeIndexPath(relPlace);
+            const mainPlace = getSectionMainPlace(route);
             const stack = getSectionStack(route);
+
+            if (normalized === mainPlace) {
+                sectionStacks.set(route.rootHref, [mainPlace]);
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+                return;
+            }
+
+            if (stack[0] !== mainPlace) {
+                stack.unshift(mainPlace);
+            }
             if (stack[stack.length - 1] !== normalized) {
                 stack.push(normalized);
             }
@@ -643,14 +664,15 @@
         }
 
         function resetSectionStack(route) {
-            sectionStacks.set(route.rootHref, [route.rootHref]);
+            const mainPlace = getSectionMainPlace(route);
+            sectionStacks.set(route.rootHref, [mainPlace]);
             sessionStorage.removeItem(`frame_last_${route.rootHref}`);
         }
 
         function getSavedPlace(route) {
             if (!route || route.mode !== "frame") return route ? route.rootHref : null;
             const stack = getSectionStack(route);
-            return stack[stack.length - 1] || route.rootHref;
+            return stack[stack.length - 1] || getSectionMainPlace(route);
         }
 
         function popSectionBackTarget(currentPlace, route) {
@@ -658,26 +680,38 @@
             if (/^https?:\/\//i.test(route.rootHref)) return null;
 
             const normalizedCurrent = normalizeIndexPath(currentPlace || route.rootHref);
-            const normalizedRoot = normalizeIndexPath(route.rootHref);
-            const stack = getSectionStack(route);
+            const mainPlace = getSectionMainPlace(route);
 
+            // If already on the main page of this section (e.g. compendio/songbook.html), go straight to Home
+            if (normalizedCurrent === mainPlace) {
+                resetSectionStack(route);
+                return null;
+            }
+
+            const stack = getSectionStack(route);
             if (stack[stack.length - 1] === normalizedCurrent && stack.length > 1) {
                 stack.pop();
-                const prevPlace = stack[stack.length - 1] || normalizedRoot;
+                const prevPlace = stack[stack.length - 1] || mainPlace;
                 sessionStorage.setItem(`frame_last_${route.rootHref}`, prevPlace);
                 return prevPlace;
             }
 
+            if (isNonIndexMainRoute(route)) {
+                sectionStacks.set(route.rootHref, [mainPlace]);
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+                return mainPlace;
+            }
+
             const [currentFile, currentAnchor] = normalizedCurrent.split("#");
-            if (currentFile === normalizedRoot && currentAnchor) {
-                sessionStorage.setItem(`frame_last_${route.rootHref}`, normalizedRoot);
-                return normalizedRoot;
+            if (currentFile === mainPlace && currentAnchor) {
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+                return mainPlace;
             }
 
             const fileName = (currentFile || "").split("/").pop() || "";
             if (fileName && fileName !== "index.html") {
-                sessionStorage.setItem(`frame_last_${route.rootHref}`, normalizedRoot);
-                return normalizedRoot;
+                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+                return mainPlace;
             }
 
             return null;
@@ -686,11 +720,11 @@
         function hasPreviousStepInSection(currentPlace, route) {
             if (!route || /^https?:\/\//i.test(route.rootHref)) return false;
             const normalizedCurrent = normalizeIndexPath(currentPlace || route.rootHref);
-            const normalizedRoot = normalizeIndexPath(route.rootHref);
+            const mainPlace = getSectionMainPlace(route);
+            if (normalizedCurrent === mainPlace) return false;
             const stack = getSectionStack(route);
-            if (stack.length > 1 && !(stack.length === 1 && stack[0] === normalizedRoot)) return true;
-            if (normalizedCurrent !== normalizedRoot) return true;
-            return false;
+            if (stack.length > 1) return true;
+            return true;
         }
 
         function updateBackButtonLabel(route, currentPlace) {
@@ -809,7 +843,7 @@
                     return;
                 }
 
-                // Tapping the already-active frame tab resets that section back to its index.html
+                // Tapping the already-active frame tab resets that section back to its main page
                 if (activeState.route && activeState.route.rootHref === routeObj.rootHref && liveFrames.has(routeObj.rootHref)) {
                     const entry = liveFrames.get(routeObj.rootHref);
                     resetSectionStack(routeObj);
@@ -852,7 +886,7 @@
             liveFrames.forEach(({ slot }) => slot.classList.remove("active"));
             hideFetchedViewIfAny();
 
-            appBarTitle.textContent = "Studentato FSMI Portal";
+            appBarTitle.textContent = "Studentato FSMI - Porto";
             updateBackButtonLabel(null, null);
 
             homeViewTemplate.style.display = "";

@@ -505,13 +505,11 @@
                     <p>Elenco Fratelli</p>
                 </a>
 
-
                 <a href="archive/index.html" data-mode="frame">
                     <span class="emoji">🗂️</span>
                     <h3>Archivio</h3>
                     <p>Risorse &amp; Note</p>
                 </a>
-
 
                 <a href="dirittocanonico/index.html" data-mode="frame">
                     <span class="emoji">⚖️</span>
@@ -530,11 +528,8 @@
                     <h3>About</h3>
                     <p>Informazioni App</p>
                 </a>
-
-
             </nav>
-        
-            
+
         </main>
 
         <div class="frame-view" id="frame-pool"></div>
@@ -555,13 +550,18 @@
         const pageCache = new Map();
         const routeRegistry = new Map(); // rootHref -> routeObj
         const liveFrames = new Map(); // rootHref -> { slot, iframe, defaultHref, currentPlace }
-        const sectionStacks = new Map(); // rootHref -> string[] (multi-level history inside section)
+        const sectionStacks = new Map(); // rootHref -> string[] (multi-layer stack inside section)
 
         let activeState = { route: null, place: null };
         let historyGuardReady = false;
+        let programmaticFrameNav = false;
 
         function setFrameMode(enabled) {
             document.body.classList.toggle("frame-mode", Boolean(enabled));
+        }
+
+        function isExternalUrl(url) {
+            return /^https?:\/\//i.test(url || "");
         }
 
         function getPortalBaseUrl() {
@@ -569,8 +569,8 @@
             return `${window.location.origin}${dirPath}`;
         }
 
-        function normalizeIndexPath(path) {
-            if (!path || /^https?:\/\//i.test(path)) return path;
+        function normalizePlace(path) {
+            if (!path || isExternalUrl(path)) return path;
             const [beforeHash, hashPart] = path.split("#");
             const cleaned = beforeHash.replace(/\\/g, "/").replace(/^\/+/, "");
             const normalizedFile = cleaned.endsWith("/") ? `${cleaned}index.html` : cleaned;
@@ -581,20 +581,20 @@
             return (place || "").split("#")[0];
         }
 
-        function isNonIndexMainRoute(route) {
-            if (!route || /^https?:\/\//i.test(route.rootHref)) return false;
-            const cleanRoot = stripHash(normalizeIndexPath(route.rootHref));
-            const fileName = cleanRoot.split("/").pop() || "";
-            return Boolean(fileName) && fileName !== "index.html";
+        function getSectionMainPlace(route) {
+            return normalizePlace(route.rootHref);
         }
 
-        function getSectionMainPlace(route) {
-            return normalizeIndexPath(route.rootHref);
+        function isAtSectionMainPage(currentPlace, route) {
+            if (!route) return true;
+            if (isExternalUrl(route.rootHref)) return true;
+            const normalizedCurrent = normalizePlace(currentPlace || route.rootHref);
+            return normalizedCurrent === getSectionMainPlace(route);
         }
 
         function syncHashOnly(hashStr) {
             if (window.location.hash !== hashStr) {
-                history.replaceState(history.state || { portal: true }, "", hashStr);
+                history.replaceState(history.state || { portalActive: true }, "", hashStr);
             }
         }
 
@@ -612,20 +612,30 @@
                 return { route: null, subPath: null };
             }
 
-            const normalizedClean = normalizeIndexPath(rawClean);
+            const normalizedClean = normalizePlace(rawClean);
             const cleanNoHash = stripHash(normalizedClean);
 
+            // 1. Exact route match first
             for (const [rootHref, route] of routeRegistry.entries()) {
-                if (cleanNoHash === normalizeIndexPath(rootHref) || rawClean === rootHref) {
+                if (cleanNoHash === normalizePlace(rootHref) || rawClean === rootHref) {
                     return { route, subPath: normalizedClean };
                 }
             }
 
+            // 2. Longest matching folder prefix for arbitrary multi-layer nested subpages
+            let bestRoute = null;
+            let bestPrefixLen = -1;
             for (const [rootHref, route] of routeRegistry.entries()) {
+                if (isExternalUrl(rootHref)) continue;
                 const folder = rootHref.includes("/") ? rootHref.slice(0, rootHref.lastIndexOf("/") + 1) : "";
-                if (folder && cleanNoHash.startsWith(folder)) {
-                    return { route, subPath: normalizedClean };
+                if (folder && cleanNoHash.startsWith(folder) && folder.length > bestPrefixLen) {
+                    bestRoute = route;
+                    bestPrefixLen = folder.length;
                 }
+            }
+
+            if (bestRoute) {
+                return { route: bestRoute, subPath: normalizedClean };
             }
 
             return { route: null, subPath: null };
@@ -635,16 +645,16 @@
             const mainPlace = getSectionMainPlace(route);
             if (!sectionStacks.has(route.rootHref)) {
                 const saved = sessionStorage.getItem(`frame_last_${route.rootHref}`);
-                const normalizedSaved = saved ? normalizeIndexPath(saved) : mainPlace;
+                const normalizedSaved = saved ? normalizePlace(saved) : mainPlace;
                 const initial = normalizedSaved === mainPlace ? [mainPlace] : [mainPlace, normalizedSaved];
                 sectionStacks.set(route.rootHref, initial);
             }
             return sectionStacks.get(route.rootHref);
         }
 
-        function recordSectionPlace(route, relPlace) {
-            if (!route || !relPlace || /^https?:\/\//i.test(relPlace)) return;
-            const normalized = normalizeIndexPath(relPlace);
+        function pushSectionLayer(route, relPlace) {
+            if (!route || !relPlace || isExternalUrl(relPlace)) return;
+            const normalized = normalizePlace(relPlace);
             const mainPlace = getSectionMainPlace(route);
             const stack = getSectionStack(route);
 
@@ -657,9 +667,15 @@
             if (stack[0] !== mainPlace) {
                 stack.unshift(mainPlace);
             }
-            if (stack[stack.length - 1] !== normalized) {
+
+            // If user navigated to a layer already earlier in the stack, unwind down to it cleanly
+            const existingIdx = stack.indexOf(normalized);
+            if (existingIdx !== -1) {
+                stack.length = existingIdx + 1;
+            } else {
                 stack.push(normalized);
             }
+
             sessionStorage.setItem(`frame_last_${route.rootHref}`, normalized);
         }
 
@@ -670,19 +686,24 @@
         }
 
         function getSavedPlace(route) {
-            if (!route || route.mode !== "frame") return route ? route.rootHref : null;
+            if (!route) return null;
+            if (isExternalUrl(route.rootHref)) return route.rootHref;
             const stack = getSectionStack(route);
             return stack[stack.length - 1] || getSectionMainPlace(route);
         }
 
-        function popSectionBackTarget(currentPlace, route) {
-            if (!route) return null;
-            if (/^https?:\/\//i.test(route.rootHref)) return null;
+        function hasSubLayerInSection(currentPlace, route) {
+            if (!route || isExternalUrl(route.rootHref)) return false;
+            if (isAtSectionMainPage(currentPlace, route)) return false;
+            return true;
+        }
 
-            const normalizedCurrent = normalizeIndexPath(currentPlace || route.rootHref);
+        function popSectionBackTarget(currentPlace, route) {
+            if (!route || isExternalUrl(route.rootHref)) return null;
+
+            const normalizedCurrent = normalizePlace(currentPlace || route.rootHref);
             const mainPlace = getSectionMainPlace(route);
 
-            // If already on the main page of this section (e.g. compendio/songbook.html), go straight to Home
             if (normalizedCurrent === mainPlace) {
                 resetSectionStack(route);
                 return null;
@@ -696,35 +717,10 @@
                 return prevPlace;
             }
 
-            if (isNonIndexMainRoute(route)) {
-                sectionStacks.set(route.rootHref, [mainPlace]);
-                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
-                return mainPlace;
-            }
-
-            const [currentFile, currentAnchor] = normalizedCurrent.split("#");
-            if (currentFile === mainPlace && currentAnchor) {
-                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
-                return mainPlace;
-            }
-
-            const fileName = (currentFile || "").split("/").pop() || "";
-            if (fileName && fileName !== "index.html") {
-                sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
-                return mainPlace;
-            }
-
-            return null;
-        }
-
-        function hasPreviousStepInSection(currentPlace, route) {
-            if (!route || /^https?:\/\//i.test(route.rootHref)) return false;
-            const normalizedCurrent = normalizeIndexPath(currentPlace || route.rootHref);
-            const mainPlace = getSectionMainPlace(route);
-            if (normalizedCurrent === mainPlace) return false;
-            const stack = getSectionStack(route);
-            if (stack.length > 1) return true;
-            return true;
+            // Fallback: step up to the section's main page
+            sectionStacks.set(route.rootHref, [mainPlace]);
+            sessionStorage.setItem(`frame_last_${route.rootHref}`, mainPlace);
+            return mainPlace;
         }
 
         function updateBackButtonLabel(route, currentPlace) {
@@ -737,7 +733,7 @@
             appBarBack.classList.add("visible");
             appBarLogo.style.display = "none";
 
-            if (hasPreviousStepInSection(currentPlace, route)) {
+            if (hasSubLayerInSection(currentPlace, route)) {
                 appBarBack.textContent = "← Indietro";
                 appBarBack.setAttribute("aria-label", `Torna indietro in ${route.title}`);
             } else {
@@ -746,28 +742,72 @@
             }
         }
 
-        function handleBack() {
-            const route = activeState.route;
-            if (!route) {
-                openHome();
-                return;
-            }
-
+        function resolveLivePlace(route) {
+            if (!route) return null;
             let activePlace = activeState.place || route.rootHref;
             if (route.mode === "frame" && liveFrames.has(route.rootHref)) {
                 const entry = liveFrames.get(route.rootHref);
                 const livePlace = readFrameRelativePlace(entry.iframe);
                 if (livePlace) activePlace = livePlace;
             }
+            return activePlace;
+        }
 
+        // Top-bar button action:
+        // - In a sub-layer -> steps back one layer (← Indietro)
+        // - At the section's main page -> returns to Home (← Home)
+        function handleTopBarBack() {
+            const route = activeState.route;
+            if (!route) {
+                openHome();
+                return;
+            }
+
+            const activePlace = resolveLivePlace(route);
             const target = popSectionBackTarget(activePlace, route);
             if (!target) {
                 openHome();
                 return;
             }
 
+            navigateToSectionTarget(route, target);
+        }
+
+        // System / browser Back gesture action:
+        // - In a sub-layer -> steps back one layer (same as ← Indietro)
+        // - At the section's main page or Home -> CANCELLED (only top-bar ← Home or bottom nav can exit)
+        function handleSystemBackGesture() {
+            const route = activeState.route;
+            if (!route) return;
+
+            const activePlace = resolveLivePlace(route);
+            if (!hasSubLayerInSection(activePlace, route)) {
+                // Cancel back gesture on section main page: keep frame locked on its main page
+                const mainPlace = getSectionMainPlace(route);
+                if (route.mode === "frame" && liveFrames.has(route.rootHref)) {
+                    const entry = liveFrames.get(route.rootHref);
+                    const livePlace = readFrameRelativePlace(entry.iframe);
+                    if (livePlace && livePlace !== mainPlace) {
+                        programmaticFrameNav = true;
+                        entry.currentPlace = mainPlace;
+                        entry.iframe.src = mainPlace;
+                    }
+                }
+                updateBackButtonLabel(route, mainPlace);
+                syncHashOnly(`#${encodeURIComponent(mainPlace)}`);
+                return;
+            }
+
+            const target = popSectionBackTarget(activePlace, route);
+            if (target) {
+                navigateToSectionTarget(route, target);
+            }
+        }
+
+        function navigateToSectionTarget(route, target) {
             if (route.mode === "frame" && liveFrames.has(route.rootHref)) {
                 const entry = liveFrames.get(route.rootHref);
+                programmaticFrameNav = true;
                 entry.currentPlace = target;
                 entry.iframe.src = target;
             }
@@ -793,8 +833,7 @@
 
                     const emojiText = emojiEl ? emojiEl.textContent.trim() : "🔗";
                     const titleText = titleEl ? titleEl.textContent.trim() : cleanHref;
-                    const isExternal = /^https?:\/\//i.test(cleanHref);
-                    const mode = link.dataset.mode || (isExternal ? "frame" : "fetch");
+                    const mode = link.dataset.mode || (isExternalUrl(cleanHref) ? "frame" : "fetch");
 
                     const routeObj = {
                         rootHref: cleanHref,
@@ -843,10 +882,11 @@
                     return;
                 }
 
-                // Tapping the already-active frame tab resets that section back to its main page
+                // Tapping the already-active tab resets that section back to its main page
                 if (activeState.route && activeState.route.rootHref === routeObj.rootHref && liveFrames.has(routeObj.rootHref)) {
                     const entry = liveFrames.get(routeObj.rootHref);
                     resetSectionStack(routeObj);
+                    programmaticFrameNav = true;
                     entry.currentPlace = entry.defaultHref;
                     entry.iframe.src = entry.defaultHref;
                     openRoute(routeObj, entry.defaultHref, { forceSrc: true, skipPush: true });
@@ -920,12 +960,38 @@
         function syncFrameLocation(route, entry) {
             const relPlace = readFrameRelativePlace(entry.iframe);
             if (!relPlace) return;
+
+            const wasProgrammatic = programmaticFrameNav;
+            programmaticFrameNav = false;
+
             entry.currentPlace = relPlace;
-            recordSectionPlace(route, relPlace);
+            if (!wasProgrammatic) {
+                pushSectionLayer(route, relPlace);
+            }
+
             if (activeState.route && activeState.route.rootHref === route.rootHref) {
                 activeState.place = relPlace;
                 updateBackButtonLabel(route, relPlace);
                 syncHashOnly(`#${encodeURIComponent(relPlace)}`);
+            }
+        }
+
+        function attachFrameObservers(route, entry) {
+            try {
+                const win = entry.iframe.contentWindow;
+                if (!win) return;
+
+                win.addEventListener("hashchange", () => {
+                    syncFrameLocation(route, entry);
+                });
+
+                win.addEventListener("popstate", () => {
+                    // Keep parent sentinel intact when inner frame pops state
+                    history.pushState({ portalActive: true }, "", window.location.hash || "#home");
+                    syncFrameLocation(route, entry);
+                });
+            } catch (_) {
+                // Cross-origin frame
             }
         }
 
@@ -938,6 +1004,7 @@
                 const existing = liveFrames.get(rootHref);
                 const currentLivePlace = readFrameRelativePlace(existing.iframe) || existing.currentPlace || rootHref;
                 if (forceSrc || (desiredPlace && currentLivePlace !== desiredPlace)) {
+                    programmaticFrameNav = true;
                     existing.currentPlace = desiredPlace;
                     existing.iframe.src = desiredPlace;
                 }
@@ -948,6 +1015,7 @@
             slot.className = "frame-slot";
 
             const iframe = document.createElement("iframe");
+            programmaticFrameNav = true;
             iframe.src = desiredPlace;
             iframe.title = route.title;
             iframe.setAttribute("allow", "fullscreen; microphone");
@@ -957,13 +1025,7 @@
 
             iframe.addEventListener("load", () => {
                 syncFrameLocation(route, entry);
-                try {
-                    iframe.contentWindow.addEventListener("hashchange", () => {
-                        syncFrameLocation(route, entry);
-                    });
-                } catch (_) {
-                    // Cross-origin frame
-                }
+                attachFrameObservers(route, entry);
             });
 
             slot.appendChild(iframe);
@@ -980,7 +1042,7 @@
             const currentPlace = targetPlace || getSavedPlace(route) || route.rootHref;
             activeState = { route, place: currentPlace };
             if (!options.skipPush) {
-                recordSectionPlace(route, currentPlace);
+                pushSectionLayer(route, currentPlace);
             }
             syncHashOnly(`#${encodeURIComponent(currentPlace)}`);
             syncNavActive(route.rootHref);
@@ -1009,32 +1071,47 @@
 
             try {
                 let extractedHTML;
-                if (pageCache.has(route.rootHref)) {
-                    extractedHTML = pageCache.get(route.rootHref);
+                if (pageCache.has(currentPlace)) {
+                    extractedHTML = pageCache.get(currentPlace);
                 } else {
-                    const response = await fetch(route.rootHref);
+                    const response = await fetch(currentPlace);
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     const rawHTML = await response.text();
 
                     const doc = new DOMParser().parseFromString(rawHTML, "text/html");
                     const contentRoot = doc.querySelector("main") || doc.body;
                     extractedHTML = contentRoot.innerHTML;
-                    pageCache.set(route.rootHref, extractedHTML);
+                    pageCache.set(currentPlace, extractedHTML);
                 }
 
                 mainContainer.innerHTML = extractedHTML;
+                interceptFetchedLinks(mainContainer, route, currentPlace);
                 reexecuteScripts(mainContainer);
             } catch (err) {
                 mainContainer.innerHTML = `
                     <div class="portal-notice">
                         <p>Impossibile caricare <strong>${route.title}</strong> (${err.message}).</p>
-                        <a href="${route.rootHref}">Apri direttamente</a>
+                        <a href="${currentPlace}">Apri direttamente</a>
                     </div>
                 `;
             }
 
             viewport.appendChild(mainContainer);
             viewport.scrollTop = 0;
+        }
+
+        function interceptFetchedLinks(container, route, basePlace) {
+            container.querySelectorAll("a[href]").forEach((anchor) => {
+                const rawHref = anchor.getAttribute("href");
+                if (!rawHref || isExternalUrl(rawHref) || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) return;
+                anchor.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const resolved = rawHref.startsWith("#")
+                        ? `${stripHash(basePlace)}${rawHref}`
+                        : normalizePlace(new URL(rawHref, `${getPortalBaseUrl()}${basePlace}`).pathname.slice(window.location.pathname.lastIndexOf("/") + 1));
+                    openRoute(route, resolved);
+                });
+            });
         }
 
         function reexecuteScripts(container) {
@@ -1067,11 +1144,12 @@
             }
         }
 
-        appBarBack.addEventListener("click", handleBack);
+        appBarBack.addEventListener("click", handleTopBarBack);
 
         window.addEventListener("popstate", () => {
+            // Re-arm sentinel immediately so browser/device back never leaves the portal
             history.pushState({ portalActive: true }, "", window.location.hash || "#home");
-            handleBack();
+            handleSystemBackGesture();
         });
 
         document.addEventListener("DOMContentLoaded", () => {
@@ -1082,7 +1160,7 @@
             const { route, subPath } = resolveHash(window.location.hash);
             if (route) {
                 const resolvedPlace = subPath || getSavedPlace(route);
-                recordSectionPlace(route, resolvedPlace);
+                pushSectionLayer(route, resolvedPlace);
                 openRoute(route, resolvedPlace, { skipPush: true });
             } else {
                 openHome();

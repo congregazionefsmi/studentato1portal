@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,19 +15,19 @@
             padding: 0;
             overflow: hidden;
             font-family: 'Inter', sans-serif;
-            background-color: #051611;
-            color: #fefce8;
+            background-color: #f0f9ff;
+            color: #0f172a;
         }
 
         .font-festive {
             font-family: 'Cinzel', serif;
         }
 
-        /* Rich Emerald & Burgundy Christmas Velvet Background */
+        /* Crisp Snow White & Frosted Light Blue Winter Christmas Background */
         .christmas-stage-bg {
             background:
-                radial-gradient(circle at 50% 45%, rgba(16, 86, 62, 0.55) 0%, rgba(7, 36, 27, 0.92) 55%, rgba(28, 7, 14, 0.98) 100%),
-                #061c15;
+                radial-gradient(circle at 50% 45%, #ffffff 0%, #e0f2fe 58%, #bae6fd 100%),
+                #f0f9ff;
         }
 
         /* Custom sleek scrollbar inside the textarea and extracted chips strip */
@@ -38,27 +38,27 @@
         }
         textarea::-webkit-scrollbar-track,
         #extractedChips::-webkit-scrollbar-track {
-            background: rgba(6, 24, 18, 0.6);
+            background: rgba(224, 242, 254, 0.7);
             border-radius: 9999px;
         }
         textarea::-webkit-scrollbar-thumb,
         #extractedChips::-webkit-scrollbar-thumb {
-            background: rgba(217, 119, 6, 0.55);
+            background: rgba(56, 189, 248, 0.65);
             border-radius: 9999px;
         }
         textarea::-webkit-scrollbar-thumb:hover,
         #extractedChips::-webkit-scrollbar-thumb:hover {
-            background: rgba(251, 191, 36, 0.85);
+            background: rgba(2, 132, 199, 0.85);
         }
 
-        /* Wheel ambient golden-emerald glow */
+        /* Wheel ambient icy-blue & silver glow */
         .wheel-glow {
-            filter: drop-shadow(0 0 38px rgba(251, 191, 36, 0.25)) drop-shadow(0 18px 32px rgba(0, 0, 0, 0.78));
+            filter: drop-shadow(0 0 32px rgba(56, 189, 248, 0.35)) drop-shadow(0 16px 28px rgba(15, 23, 42, 0.16));
         }
 
         /* Center Spin Button Pulse */
         @keyframes pulse-ring {
-            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.75; }
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.85; }
             70% { transform: translate(-50%, -50%) scale(1.26); opacity: 0; }
             100% { transform: translate(-50%, -50%) scale(1.26); opacity: 0; }
         }
@@ -70,27 +70,27 @@
             width: 100%;
             height: 100%;
             border-radius: 9999px;
-            border: 3px solid #fbbf24;
+            border: 3px solid #38bdf8;
             animation: pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
             pointer-events: none;
         }
 
-        /* Twinkling Christmas String Lights */
-        @keyframes twinkle-gold {
-            0%, 100% { opacity: 0.35; transform: scale(0.9); }
-            50% { opacity: 1; transform: scale(1.15); }
+        /* Twinkling Winter Ice & Festive String Lights */
+        @keyframes twinkle-ice {
+            0%, 100% { opacity: 0.4; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.18); }
         }
-        @keyframes twinkle-red {
-            0%, 100% { opacity: 1; transform: scale(1.15); }
-            50% { opacity: 0.35; transform: scale(0.9); }
+        @keyframes twinkle-berry {
+            0%, 100% { opacity: 1; transform: scale(1.18); }
+            50% { opacity: 0.4; transform: scale(0.9); }
         }
-        .bulb-gold { animation: twinkle-gold 2.4s ease-in-out infinite; }
-        .bulb-red { animation: twinkle-red 2.4s ease-in-out infinite; }
+        .bulb-ice { animation: twinkle-ice 2.4s ease-in-out infinite; }
+        .bulb-berry { animation: twinkle-berry 2.4s ease-in-out infinite; }
 
-        /* Festive Gold Foil Prize Banner */
+        /* Frosted Winter Glass Prize Banner */
         .prize-banner {
-            background: linear-gradient(135deg, rgba(69, 10, 22, 0.92) 0%, rgba(11, 44, 34, 0.95) 50%, rgba(69, 10, 22, 0.92) 100%);
-            box-shadow: 0 10px 28px -5px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(253, 224, 71, 0.25);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.95) 50%, rgba(255, 255, 255, 0.94) 100%);
+            box-shadow: 0 10px 26px -5px rgba(14, 116, 144, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
         }
 
         /* Modal pop-in animation */
@@ -111,46 +111,46 @@
     <!-- LEFT / MAIN STAGE (~70% width, full 100vh height, zero scroll) -->
     <main class="w-[68%] lg:w-[70%] xl:w-[72%] h-full flex flex-col justify-between relative christmas-stage-bg px-4 py-3 lg:px-6 lg:py-4 overflow-hidden">
 
-        <!-- Decorative Subtle String Lights Strip at Very Top -->
-        <div class="absolute top-0 left-0 right-0 flex justify-around items-center pointer-events-none px-6 opacity-85" aria-hidden="true">
-            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] bulb-gold"></span>
-            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] bulb-red"></span>
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] bulb-gold"></span>
-            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] bulb-red"></span>
-            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] bulb-gold"></span>
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] bulb-red"></span>
-            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] bulb-gold"></span>
-            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] bulb-red"></span>
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] bulb-gold"></span>
-            <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] bulb-red"></span>
+        <!-- Decorative Subtle Winter String Lights Strip at Very Top -->
+        <div class="absolute top-0 left-0 right-0 flex justify-around items-center pointer-events-none px-6 opacity-90 pt-1" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8] bulb-ice"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white border border-sky-300 shadow-[0_0_10px_#bae6fd] bulb-berry"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] bulb-ice"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8] bulb-berry"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] bulb-ice"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white border border-sky-300 shadow-[0_0_10px_#bae6fd] bulb-berry"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] bulb-ice"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8] bulb-berry"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] bulb-ice"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white border border-sky-300 shadow-[0_0_10px_#bae6fd] bulb-berry"></span>
         </div>
 
-        <!-- COMPACT FESTIVE HEADER -->
-        <header class="flex items-center justify-between gap-3 z-10 shrink-0 pt-1">
+        <!-- COMPACT FESTIVE WINTER HEADER -->
+        <header class="flex items-center justify-between gap-3 z-10 shrink-0 pt-2">
             <div class="flex items-center gap-3 min-w-0">
-                <!-- Ornament Wreath Emblem -->
-                <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-rose-700 via-red-800 to-amber-700 border border-amber-400/50 flex items-center justify-center shadow-lg shadow-amber-500/15 shrink-0">
-                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <!-- Snowflake Ornament Emblem -->
+                <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-500 border border-white flex items-center justify-center shadow-md shadow-sky-500/25 shrink-0">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
                         <circle cx="12" cy="12" r="3" fill="currentColor"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-festive text-base sm:text-lg lg:text-xl xl:text-2xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 truncate drop-shadow">
+                    <h1 class="font-festive text-base sm:text-lg lg:text-xl xl:text-2xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-sky-900 via-blue-700 to-cyan-700 truncate">
                         Ruota della Fortuna di Natale — Studentato 1
                     </h1>
-                    <p class="text-[11px] text-emerald-200/75 font-medium truncate">
-                        Edizione Speciale delle Feste • Premi Spazio o clicca sul centro per girare
+                    <p class="text-[11px] text-slate-600 font-semibold truncate">
+                        Edizione Inverno &amp; Feste • Premi Spazio o clicca sul centro per girare
                     </p>
                 </div>
             </div>
 
             <!-- Audio Toggle Button -->
-            <button id="soundToggleBtn" type="button" onclick="toggleSound()" title="Attiva / Disattiva Suoni Natalizi" class="pointer-events-auto shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-500/30 text-amber-200 text-xs font-semibold transition cursor-pointer shadow">
-                <svg id="soundOnIcon" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button id="soundToggleBtn" type="button" onclick="toggleSound()" title="Attiva / Disattiva Suoni Natalizi" class="pointer-events-auto shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 hover:bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold transition cursor-pointer shadow-sm">
+                <svg id="soundOnIcon" class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
                 </svg>
-                <svg id="soundOffIcon" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg id="soundOffIcon" class="w-4 h-4 text-rose-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
                 </svg>
@@ -163,20 +163,20 @@
             <div id="wheelWrapper" class="relative flex items-center justify-center wheel-glow">
                 <canvas id="wheelCanvas" class="pointer-events-auto block rounded-full cursor-pointer" onclick="triggerSpin()"></canvas>
 
-                <!-- Center Festive SPIN Hub Button -->
-                <button id="centerSpinBtn" type="button" onclick="triggerSpin()" class="spin-pulse pointer-events-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full bg-gradient-to-b from-rose-700 via-red-900 to-rose-950 border-4 border-amber-300 shadow-[0_0_28px_rgba(251,191,36,0.65)] flex flex-col items-center justify-center text-white font-black tracking-wider hover:scale-105 active:scale-95 transition-transform cursor-pointer z-20 group">
-                    <span class="font-festive text-xs sm:text-sm lg:text-base text-amber-200 group-hover:text-white drop-shadow">GIRA!</span>
-                    <span class="text-[8px] lg:text-[9px] text-amber-300/80 font-bold uppercase tracking-widest">Natale</span>
+                <!-- Center Frosted Ice & Sky Blue SPIN Hub Button -->
+                <button id="centerSpinBtn" type="button" onclick="triggerSpin()" class="spin-pulse pointer-events-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full bg-gradient-to-b from-sky-500 via-blue-600 to-sky-800 border-4 border-white shadow-[0_0_24px_rgba(14,165,233,0.55)] flex flex-col items-center justify-center text-white font-black tracking-wider hover:scale-105 active:scale-95 transition-transform cursor-pointer z-20 group">
+                    <span class="font-festive text-xs sm:text-sm lg:text-base text-white group-hover:text-sky-100 drop-shadow">GIRA!</span>
+                    <span class="text-[8px] lg:text-[9px] text-sky-100 font-bold uppercase tracking-widest">Natale</span>
                 </button>
             </div>
         </div>
 
         <!-- BOTTOM OF WHEEL STAGE: Editable Prize Bar -->
         <footer class="shrink-0 z-10 w-full max-w-4xl mx-auto">
-            <div class="prize-banner rounded-2xl border border-amber-400/45 px-3 py-2 lg:px-4 lg:py-2.5 flex items-center gap-3 transition-all focus-within:border-amber-300 focus-within:ring-2 focus-within:ring-amber-400/30">
-                <div class="shrink-0 flex items-center gap-2 bg-amber-400/15 border border-amber-400/40 text-amber-300 px-3 py-1.5 rounded-xl">
+            <div class="prize-banner rounded-2xl border-2 border-sky-300/80 px-3 py-2 lg:px-4 lg:py-2.5 flex items-center gap-3 transition-all focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-400/30">
+                <div class="shrink-0 flex items-center gap-2 bg-sky-100 border border-sky-300 text-sky-900 px-3 py-1.5 rounded-xl">
                     <!-- Gift Icon -->
-                    <svg class="w-4 h-4 lg:w-5 lg:h-5 shrink-0 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 lg:w-5 lg:h-5 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
                     </svg>
                     <span class="text-[11px] lg:text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">PREMIO IN PALIO:</span>
@@ -189,9 +189,9 @@
                         value="Panettone Artigianale + Spumante"
                         placeholder="Scrivi qui il premio del round..."
                         aria-label="Premio in palio modificabile"
-                        class="w-full bg-transparent text-left text-sm sm:text-base lg:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-300 placeholder-amber-200/40 focus:outline-none tracking-tight pr-7"
+                        class="w-full bg-transparent text-left text-sm sm:text-base lg:text-xl font-black text-sky-950 placeholder-sky-400 focus:outline-none tracking-tight pr-7"
                     />
-                    <svg class="w-4 h-4 text-amber-300/70 absolute right-1.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-sky-500 absolute right-1.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                     </svg>
                 </div>
@@ -200,18 +200,18 @@
     </main>
 
     <!-- RIGHT SIDEBAR (~30% width, fixed 100vh, ONLY single multi-line textarea) -->
-    <aside class="w-[32%] lg:w-[30%] xl:w-[28%] h-full shrink-0 bg-gradient-to-b from-[#170910] via-[#0b1f19] to-[#12070d] border-l border-amber-500/30 flex flex-col justify-between p-3.5 lg:p-4 z-20 shadow-2xl overflow-hidden">
+    <aside class="w-[32%] lg:w-[30%] xl:w-[28%] h-full shrink-0 bg-gradient-to-b from-white via-[#f4faff] to-[#e6f4fe] border-l border-sky-200 flex flex-col justify-between p-3.5 lg:p-4 z-20 shadow-xl overflow-hidden">
 
         <!-- Top Sidebar Header & Micro-Controls -->
         <div class="shrink-0 space-y-2">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-sm lg:text-base font-extrabold text-amber-200 tracking-tight flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block shadow-[0_0_8px_#34d399]"></span>
-                    <span>Sulla ruota: <span id="participantCount" class="text-amber-400">12 / 12</span></span>
+                <h2 class="text-sm lg:text-base font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block shadow-[0_0_8px_#0ea5e9]"></span>
+                    <span>Sulla ruota: <span id="participantCount" class="text-sky-600">11 / 11</span></span>
                 </h2>
 
                 <!-- Subtle Quick Remove Last Winner Badge (visible if modal closed without removing) -->
-                <button id="sidebarRemoveLastBtn" type="button" onclick="removeLastWinnerFromWheel()" class="pointer-events-auto hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-900/85 hover:bg-rose-700 border border-rose-500/50 text-[11px] font-bold text-rose-100 transition cursor-pointer truncate max-w-[175px]" title="Escludi l'ultimo vincitore dalla ruota (resta nella lista)">
+                <button id="sidebarRemoveLastBtn" type="button" onclick="removeLastWinnerFromWheel()" class="pointer-events-auto hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-300 text-[11px] font-bold text-rose-800 transition cursor-pointer truncate max-w-[175px]" title="Escludi l'ultimo vincitore dalla ruota (resta nella lista)">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     <span class="truncate">Escludi: <strong id="sidebarLastWinnerName"></strong></span>
                 </button>
@@ -219,13 +219,13 @@
 
             <!-- Micro-controls: Mescola & Ricomincia Giro Completo -->
             <div class="flex items-center justify-between gap-1.5">
-                <button type="button" onclick="shuffleLines()" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-500/25 text-amber-100 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0" title="Mescola casualmente le righe">
-                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <button type="button" onclick="shuffleLines()" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs" title="Mescola casualmente le righe">
+                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     <span>Mescola</span>
                 </button>
 
-                <button id="restartRoundBtn" type="button" onclick="restartFullRound()" disabled class="pointer-events-auto px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/30 to-yellow-500/25 hover:from-amber-500/45 hover:to-yellow-500/35 disabled:opacity-40 disabled:pointer-events-none border border-amber-300/60 text-amber-100 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer truncate shadow" title="Rimetti tutti i nomi della lista sulla ruota">
-                    <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <button id="restartRoundBtn" type="button" onclick="restartFullRound()" disabled class="pointer-events-auto px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 disabled:opacity-45 disabled:pointer-events-none border border-sky-300 text-sky-950 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer truncate shadow-xs" title="Rimetti tutti i nomi della lista sulla ruota">
+                    <svg class="w-3.5 h-3.5 text-sky-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     <span class="truncate">Ricomincia Giro Completo</span>
                 </button>
             </div>
@@ -239,82 +239,81 @@
                 spellcheck="false"
                 placeholder="Inserisci un nome o elemento per riga..."
                 aria-label="Elenco partecipanti per riga"
-                class="w-full h-full bg-[#061510]/95 border border-amber-500/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 rounded-2xl p-3.5 text-sm lg:text-[15px] text-amber-50 font-medium leading-relaxed placeholder-emerald-200/35 focus:outline-none resize-none shadow-inner"
-            >Giulia Rossi — Stanza 102
-Marco Bianchi — Stanza 105
-Sofia Conti — Stanza 201
-Alessandro Greco — Stanza 204
-Chiara Romano — Stanza 108
-Lorenzo Esposito — Stanza 302
-Elena Moretti — Stanza 207
-Matteo Ricci — Stanza 110
-Aurora Lombardi — Stanza 305
-Davide Marino — Stanza 212
-Francesca Gallo — Stanza 104
-Gabriele Fontana — Stanza 309</textarea>
+                class="w-full h-full bg-white border-2 border-sky-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-400/20 rounded-2xl p-3.5 text-sm lg:text-[15px] text-slate-800 font-semibold leading-relaxed placeholder-slate-400 focus:outline-none resize-none shadow-inner"
+            >P. Fritz
+P. Mario
+Fra. Lorenzo
+Martin
+Ivan
+Peter
+Reymark
+Rico
+Joshua
+Gerald
+Harold</textarea>
         </div>
 
         <!-- Excluded From Wheel Chips (Names stay in the textarea above; click chip to restore individually or click Ricomincia Giro Completo) -->
-        <div id="extractedSection" class="hidden shrink-0 mb-2 bg-rose-950/50 border border-rose-500/35 rounded-xl p-2">
-            <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-rose-200/90 mb-1.5 px-0.5">
+        <div id="extractedSection" class="hidden shrink-0 mb-2 bg-sky-100/85 border border-sky-300 rounded-xl p-2">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-sky-900 mb-1.5 px-0.5">
                 <span>Già estratti (<span id="extractedCount">0</span>) — restano in lista</span>
-                <button type="button" onclick="restartFullRound()" class="pointer-events-auto text-amber-300 hover:text-amber-200 underline cursor-pointer shrink-0">Ricomincia Giro Completo</button>
+                <button type="button" onclick="restartFullRound()" class="pointer-events-auto text-rose-600 hover:text-rose-700 underline cursor-pointer shrink-0">Ricomincia Giro Completo</button>
             </div>
             <div id="extractedChips" class="flex flex-wrap gap-1 max-h-16 overflow-y-auto pr-0.5"></div>
         </div>
 
         <!-- Bottom Sidebar Controls: Auto-Remove Toggle & Main Spin CTA -->
         <div class="shrink-0 space-y-2 pt-0.5">
-            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-950/75 border border-amber-500/20 hover:border-amber-400/40 cursor-pointer transition">
-                <span class="text-xs font-semibold text-amber-100/90">Escludi dalla ruota dopo il giro</span>
-                <input id="autoRemoveToggle" type="checkbox" class="pointer-events-auto w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/90 border border-sky-200 hover:border-sky-400 cursor-pointer transition shadow-xs">
+                <span class="text-xs font-bold text-slate-700">Escludi dalla ruota dopo il giro</span>
+                <input id="autoRemoveToggle" type="checkbox" class="pointer-events-auto w-4 h-4 rounded accent-sky-600 cursor-pointer shrink-0">
             </label>
 
-            <button type="button" onclick="triggerSpin()" class="pointer-events-auto w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-700 via-red-600 to-amber-600 hover:from-rose-600 hover:to-amber-500 active:scale-[0.99] text-white font-festive font-black text-sm lg:text-base tracking-wider uppercase border border-amber-300/50 shadow-lg shadow-rose-900/50 transition cursor-pointer flex items-center justify-center gap-2">
-                <svg class="w-5 h-5 text-amber-200" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+            <button type="button" onclick="triggerSpin()" class="pointer-events-auto w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 active:scale-[0.99] text-white font-festive font-black text-sm lg:text-base tracking-wider uppercase border border-white/60 shadow-lg shadow-sky-600/25 transition cursor-pointer flex items-center justify-center gap-2">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
                 <span>Gira la Ruota</span>
             </button>
         </div>
     </aside>
 
-    <!-- CELEBRATORY CHRISTMAS WINNER MODAL -->
-    <div id="winnerModal" class="pointer-events-auto fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-        <div class="modal-animate pointer-events-auto relative w-full max-w-md bg-gradient-to-b from-[#2b0912] via-[#12261e] to-[#0a1914] border-2 border-amber-400/75 rounded-3xl p-6 sm:p-7 text-center shadow-[0_0_70px_rgba(251,191,36,0.35)]">
+    <!-- CELEBRATORY WINTER CHRISTMAS WINNER MODAL -->
+    <div id="winnerModal" class="pointer-events-auto fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-md">
+        <div class="modal-animate pointer-events-auto relative w-full max-w-md bg-gradient-to-b from-white via-[#f0f9ff] to-[#e0f2fe] border-2 border-sky-300 rounded-3xl p-6 sm:p-7 text-center shadow-[0_20px_60px_rgba(2,132,199,0.28)]">
 
-            <!-- Festive Star / Ornament Badge -->
-            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-rose-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/60">
-                <svg class="w-9 h-9 text-red-950" fill="currentColor" viewBox="0 0 24 24">
+            <!-- Festive Snowflake / Star Badge -->
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-sky-500/30 border-2 border-white">
+                <svg class="w-9 h-9 text-white" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
                 </svg>
             </div>
 
-            <p class="font-festive text-xs sm:text-sm font-extrabold uppercase tracking-[0.22em] text-amber-300">
-                🎉 Complimenti! 🎉
+            <p class="font-festive text-xs sm:text-sm font-extrabold uppercase tracking-[0.22em] text-sky-700">
+                ❄️ Complimenti! ❄️
             </p>
 
             <!-- Winning Name -->
-            <h3 id="modalWinnerName" class="text-2xl sm:text-3xl font-black text-white tracking-tight break-words my-2.5 drop-shadow">
-                Giulia Rossi — Stanza 102
+            <h3 id="modalWinnerName" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight break-words my-2.5">
+                Vincitore
             </h3>
 
             <!-- Current Round Prize Box -->
-            <div class="mt-3 mb-6 bg-black/45 border border-amber-400/35 rounded-2xl p-3.5">
-                <span class="block text-[10px] font-bold uppercase tracking-widest text-amber-200/70 mb-1">Premio Vinto</span>
-                <p id="modalPrizeDisplay" class="text-sm sm:text-base font-extrabold text-amber-300 break-words">
+            <div class="mt-3 mb-6 bg-white/90 border border-sky-200 rounded-2xl p-3.5 shadow-xs">
+                <span class="block text-[10px] font-bold uppercase tracking-widest text-sky-600 mb-1">Premio Vinto</span>
+                <p id="modalPrizeDisplay" class="text-sm sm:text-base font-extrabold text-slate-800 break-words">
                     Panettone Artigianale + Spumante
                 </p>
             </div>
 
             <!-- Post-Round Actions -->
             <div class="space-y-2.5">
-                <button id="modalRemoveBtn" type="button" onclick="removeWinnerAndContinue()" class="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-700 to-red-600 hover:from-rose-600 hover:to-red-500 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base border border-rose-300/30 shadow-lg shadow-rose-900/50 transition flex items-center justify-center gap-2 cursor-pointer">
+                <button id="modalRemoveBtn" type="button" onclick="removeWinnerAndContinue()" class="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base border border-rose-200 shadow-lg shadow-rose-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12h-6"/>
                     </svg>
                     <span id="modalRemoveBtnLabel">Rimuovi dalla ruota e Continua</span>
                 </button>
 
-                <button type="button" onclick="keepWinnerAndContinue()" class="pointer-events-auto w-full py-3 px-5 rounded-2xl bg-emerald-950/90 hover:bg-emerald-900 border border-amber-500/30 text-amber-100 font-bold text-sm transition cursor-pointer">
+                <button type="button" onclick="keepWinnerAndContinue()" class="pointer-events-auto w-full py-3 px-5 rounded-2xl bg-white hover:bg-sky-100 border border-sky-300 text-sky-900 font-bold text-sm transition cursor-pointer">
                     Mantieni sulla ruota e Continua
                 </button>
             </div>
@@ -323,16 +322,16 @@ Gabriele Fontana — Stanza 309</textarea>
 
     <script>
         /**
-         * FESTIVE CHRISTMAS WHEEL PALETTE
-         * Alternating crimson red, pine green, royal gold, midnight teal, cranberry, warm ivory
+         * WINTER WONDERLAND WHITE & LIGHT BLUE CHRISTMAS PALETTE
+         * Alternating frosted snow white, sky blue, royal winter blue, glacial cyan, silver ice, and festive berry red
          */
         const CHRISTMAS_PALETTE = [
-            { bg: '#b91c1c', text: '#fefce8' }, // Crimson Red
-            { bg: '#065f46', text: '#fefce8' }, // Pine Green
-            { bg: '#d97706', text: '#1c0a00' }, // Royal Gold
-            { bg: '#115e59', text: '#fefce8' }, // Midnight Teal
-            { bg: '#881337', text: '#fefce8' }, // Cranberry Burgundy
-            { bg: '#fef3c7', text: '#450a0a' }  // Warm Ivory
+            { bg: '#ffffff', text: '#0c4a6e' }, // Snow White
+            { bg: '#0284c7', text: '#ffffff' }, // Winter Sky Blue
+            { bg: '#bae6fd', text: '#0f172a' }, // Frosted Ice Blue
+            { bg: '#0369a1', text: '#ffffff' }, // Deep Glacial Blue
+            { bg: '#e0f2fe', text: '#0c4a6e' }, // Pale Powder Blue
+            { bg: '#e11d48', text: '#ffffff' }  // Festive Holly Berry Accent
         ];
 
         // Single non-duplicated state declarations
@@ -359,10 +358,7 @@ Gabriele Fontana — Stanza 309</textarea>
         const extractedChips = document.getElementById('extractedChips');
         const extractedCountEl = document.getElementById('extractedCount');
 
-        // Master list & round-exclusion state:
-        // - masterEntries: { index, text } items parsed from non-empty lines in #entriesTextarea
-        // - excludedIndices: Set of master indices excluded from active wheel slices for the current round
-        // - activeEntries: masterEntries.filter(e => !excludedIndices.has(e.index))
+        // Master list & round-exclusion state
         let masterEntries = [];
         let excludedIndices = new Set();
         let activeEntries = [];
@@ -478,8 +474,7 @@ Gabriele Fontana — Stanza 309</textarea>
         }
 
         /**
-         * Reconciles `excludedIndices` across edits and duplicate names when the raw textarea
-         * string changes, returning a new Set of valid master indices in `nextMaster`.
+         * Reconciles `excludedIndices` across edits and duplicate names
          */
         function reconcileExclusions(prevMaster, nextMaster, prevExcluded) {
             const nextExcluded = new Set();
@@ -512,8 +507,7 @@ Gabriele Fontana — Stanza 309</textarea>
         }
 
         /**
-         * Recomputes `activeEntries`, updates `participantCount` and `updateRoundTrackingUI()`,
-         * and immediately redraws the wheel without touching `#entriesTextarea`.
+         * Recomputes `activeEntries` and redraws the wheel without altering `#entriesTextarea`
          */
         function applyWheelExclusions() {
             activeEntries = masterEntries.filter(entry => !excludedIndices.has(entry.index));
@@ -551,8 +545,7 @@ Gabriele Fontana — Stanza 309</textarea>
         }
 
         /**
-         * Parses `#entriesTextarea` into `masterEntries` ({ index, text }) and only re-maps
-         * `excludedIndices` when `prevTextareaValue !== entriesTextarea.value`.
+         * Parses `#entriesTextarea` into `masterEntries`
          */
         function syncItemsFromTextarea() {
             try {
@@ -607,9 +600,6 @@ Gabriele Fontana — Stanza 309</textarea>
             }
         }
 
-        /**
-         * Excludes `masterIdx` from the wheel immediately while leaving the name in `#entriesTextarea`.
-         */
         function excludeMasterIndexFromWheel(masterIdx) {
             if (
                 typeof masterIdx !== 'number' ||
@@ -624,9 +614,6 @@ Gabriele Fontana — Stanza 309</textarea>
             return true;
         }
 
-        /**
-         * Restores a single excluded entry back onto the wheel.
-         */
         function restoreExcludedIndex(masterIdx) {
             if (isSpinning) return;
             if (excludedIndices.has(masterIdx)) {
@@ -635,9 +622,6 @@ Gabriele Fontana — Stanza 309</textarea>
             }
         }
 
-        /**
-         * Clears all round exclusions so every entry in `#entriesTextarea` returns to the wheel.
-         */
         function restartFullRound() {
             if (isSpinning || excludedIndices.size === 0) return;
             excludedIndices.clear();
@@ -670,16 +654,16 @@ Gabriele Fontana — Stanza 309</textarea>
 
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'pointer-events-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-900/75 hover:bg-emerald-800 border border-rose-400/35 hover:border-emerald-400/50 text-[11px] text-rose-100 hover:text-white transition cursor-pointer max-w-full';
+                chip.className = 'pointer-events-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white hover:bg-sky-600 border border-sky-300 text-[11px] text-sky-950 hover:text-white transition cursor-pointer max-w-full shadow-2xs';
                 chip.title = `"${entry.text}" resta nella lista. Clicca per reinserire solo questo nome.`;
                 chip.onclick = () => restoreExcludedIndex(masterIdx);
 
                 const labelSpan = document.createElement('span');
-                labelSpan.className = 'line-through opacity-80 truncate max-w-[145px]';
+                labelSpan.className = 'line-through opacity-75 truncate max-w-[145px]';
                 labelSpan.textContent = entry.text;
 
                 const restoreIcon = document.createElement('span');
-                restoreIcon.className = 'text-emerald-300 font-bold text-[10px] shrink-0';
+                restoreIcon.className = 'text-sky-600 group-hover:text-white font-bold text-[10px] shrink-0';
                 restoreIcon.textContent = '+';
 
                 chip.appendChild(labelSpan);
@@ -716,7 +700,7 @@ Gabriele Fontana — Stanza 309</textarea>
         }
 
         /**
-         * RENDER FESTIVE CHRISTMAS WHEEL
+         * RENDER WINTER WHITE & LIGHT BLUE CHRISTMAS WHEEL
          */
         function drawWheel() {
             const width = parseFloat(wheelCanvas.style.width) || 420;
@@ -734,26 +718,26 @@ Gabriele Fontana — Stanza 309</textarea>
             const count = activeList.length;
             const arc = (Math.PI * 2) / count;
 
-            // 1. Ornate Metallic Gold Outer Frame
+            // 1. Frosted Silver & Ice-Blue Metallic Outer Frame
             ctx.save();
             ctx.beginPath();
             ctx.arc(cx, cy, outerRadius + 11, 0, Math.PI * 2);
-            const goldRim = ctx.createLinearGradient(0, 0, width, height);
-            goldRim.addColorStop(0, '#fef08a');
-            goldRim.addColorStop(0.35, '#d97706');
-            goldRim.addColorStop(0.7, '#fde047');
-            goldRim.addColorStop(1, '#92400e');
-            ctx.fillStyle = goldRim;
+            const iceRim = ctx.createLinearGradient(0, 0, width, height);
+            iceRim.addColorStop(0, '#ffffff');
+            iceRim.addColorStop(0.35, '#7dd3fc');
+            iceRim.addColorStop(0.7, '#e0f2fe');
+            iceRim.addColorStop(1, '#0284c7');
+            ctx.fillStyle = iceRim;
             ctx.fill();
 
-            // Deep Burgundy Velvet Inner Bezel Groove
+            // Deep Winter Sky Inner Bezel Groove
             ctx.beginPath();
             ctx.arc(cx, cy, outerRadius + 4, 0, Math.PI * 2);
-            ctx.fillStyle = '#3b0712';
+            ctx.fillStyle = '#0c4a6e';
             ctx.fill();
             ctx.restore();
 
-            // 2. Draw Festive Slices
+            // 2. Draw Winter Slices
             for (let i = 0; i < count; i++) {
                 const startAngle = currentAngle + i * arc;
                 const endAngle = startAngle + arc;
@@ -769,14 +753,14 @@ Gabriele Fontana — Stanza 309</textarea>
                 ctx.fill();
 
                 const radialDepth = ctx.createRadialGradient(cx, cy, outerRadius * 0.14, cx, cy, outerRadius);
-                radialDepth.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
-                radialDepth.addColorStop(0.75, 'rgba(255, 255, 255, 0.05)');
-                radialDepth.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+                radialDepth.addColorStop(0, 'rgba(14, 116, 144, 0.08)');
+                radialDepth.addColorStop(0.75, 'rgba(255, 255, 255, 0.08)');
+                radialDepth.addColorStop(1, 'rgba(12, 74, 110, 0.12)');
                 ctx.fillStyle = radialDepth;
                 ctx.fill();
 
                 ctx.lineWidth = count > 28 ? 1 : 2;
-                ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
                 ctx.stroke();
 
                 // 3. Slice Participant Label
@@ -801,13 +785,13 @@ Gabriele Fontana — Stanza 309</textarea>
                     text += '…';
                 }
 
-                ctx.shadowColor = paletteItem.text === '#fefce8' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.4)';
-                ctx.shadowBlur = 3;
+                ctx.shadowColor = paletteItem.text === '#ffffff' ? 'rgba(12, 74, 110, 0.45)' : 'rgba(255, 255, 255, 0.7)';
+                ctx.shadowBlur = 2;
                 ctx.fillText(text, textRadius, 0);
                 ctx.restore();
             }
 
-            // 4. Golden Rim Pegs (Pins)
+            // 4. Frosted Silver Rim Pegs (Pins)
             for (let i = 0; i < count; i++) {
                 const pegAngle = currentAngle + i * arc;
                 const px = cx + Math.cos(pegAngle) * (outerRadius - 5);
@@ -816,24 +800,24 @@ Gabriele Fontana — Stanza 309</textarea>
                 ctx.save();
                 ctx.beginPath();
                 ctx.arc(px, py, count > 32 ? 2 : 3.5, 0, Math.PI * 2);
-                ctx.fillStyle = '#fef08a';
-                ctx.shadowColor = 'rgba(0,0,0,0.7)';
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = 'rgba(12, 74, 110, 0.6)';
                 ctx.shadowBlur = 3;
                 ctx.fill();
                 ctx.restore();
             }
 
-            // 5. Golden Top Pointer Flapper (12 o'clock)
-            drawGoldenPointer(cx, cy - outerRadius - 12);
+            // 5. Festive Holly-Red & Silver Top Pointer Flapper (12 o'clock)
+            drawWinterPointer(cx, cy - outerRadius - 12);
         }
 
-        function drawGoldenPointer(x, y) {
+        function drawWinterPointer(x, y) {
             ctx.save();
             ctx.translate(x, y + 6);
             ctx.rotate(flapperDeflection);
 
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.35)';
+            ctx.shadowBlur = 8;
             ctx.shadowOffsetY = 4;
 
             ctx.beginPath();
@@ -843,20 +827,20 @@ Gabriele Fontana — Stanza 309</textarea>
             ctx.closePath();
 
             const grad = ctx.createLinearGradient(0, -8, 0, 27);
-            grad.addColorStop(0, '#fef9c3');
-            grad.addColorStop(0.5, '#f59e0b');
-            grad.addColorStop(1, '#b45309');
+            grad.addColorStop(0, '#fda4af');
+            grad.addColorStop(0.5, '#e11d48');
+            grad.addColorStop(1, '#9f1239');
             ctx.fillStyle = grad;
             ctx.fill();
 
             ctx.lineWidth = 2;
-            ctx.strokeStyle = '#450a0a';
+            ctx.strokeStyle = '#ffffff';
             ctx.stroke();
 
-            // Ruby jewel rivet at top of pointer
+            // Ice crystal rivet at top of pointer
             ctx.beginPath();
             ctx.arc(0, -2, 4.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#be123c';
+            ctx.fillStyle = '#e0f2fe';
             ctx.fill();
 
             ctx.restore();
@@ -927,7 +911,7 @@ Gabriele Fontana — Stanza 309</textarea>
             const winningEntry = activeEntries[winSliceIdx];
             if (!winningEntry || !winningEntry.text || !winningEntry.text.trim()) return;
 
-            lastWinnerMasterIndex = winningEntry.masterIndex;
+            lastWinnerMasterIndex = winningEntry.index;
             lastWinnerText = winningEntry.text.trim();
 
             playChristmasFanfare();
@@ -953,7 +937,7 @@ Gabriele Fontana — Stanza 309</textarea>
             }
             if (lastWinnerText) {
                 const activeMatch = activeEntries.find(e => e.text === lastWinnerText);
-                if (activeMatch) return activeMatch.masterIndex;
+                if (activeMatch) return activeMatch.index;
 
                 const masterMatch = masterEntries.find(e => e.text === lastWinnerText);
                 if (masterMatch) return masterMatch.index;
@@ -1045,7 +1029,7 @@ Gabriele Fontana — Stanza 309</textarea>
         }
 
         /**
-         * CONTINUOUS GENTLE SNOWFALL + WINNER CONFETTI BURST ON SINGLE FX CANVAS
+         * CONTINUOUS GENTLE SNOWFALL + WINTER CONFETTI BURST ON SINGLE FX CANVAS
          */
         const fxCanvas = document.getElementById('fxCanvas');
         const fxCtx = fxCanvas.getContext('2d');
@@ -1056,20 +1040,20 @@ Gabriele Fontana — Stanza 309</textarea>
             fxCanvas.width = window.innerWidth;
             fxCanvas.height = window.innerHeight;
             snowflakes = [];
-            for (let i = 0; i < 55; i++) {
+            for (let i = 0; i < 65; i++) {
                 snowflakes.push({
                     x: Math.random() * fxCanvas.width,
                     y: Math.random() * fxCanvas.height,
-                    r: Math.random() * 2.4 + 1,
+                    r: Math.random() * 2.8 + 1.2,
                     vy: Math.random() * 0.75 + 0.3,
                     vx: (Math.random() - 0.5) * 0.4,
-                    alpha: Math.random() * 0.45 + 0.2
+                    alpha: Math.random() * 0.65 + 0.35
                 });
             }
         }
 
         function triggerFestiveBurst() {
-            const colors = ['#fbbf24', '#ef4444', '#10b981', '#fef08a', '#f43f5e', '#ffffff'];
+            const colors = ['#0284c7', '#38bdf8', '#e11d48', '#ffffff', '#7dd3fc', '#0369a1'];
             const originX = wheelStage.getBoundingClientRect().width / 2;
             const originY = window.innerHeight / 2 - 30;
 
@@ -1106,6 +1090,8 @@ Gabriele Fontana — Stanza 309</textarea>
                 fxCtx.beginPath();
                 fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                 fxCtx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                fxCtx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+                fxCtx.shadowBlur = 4;
                 fxCtx.fill();
                 fxCtx.restore();
             }
